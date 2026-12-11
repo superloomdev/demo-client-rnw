@@ -18,12 +18,8 @@ const config = getDefaultConfig(__dirname);
 // src/ root - shared source lives here, outside the Expo project root
 const SRC_ROOT = path.resolve(__dirname, '../../src');
 
-// The component library is file:-linked from its sibling repository; Metro
-// follows the symlink and must watch the real path
-const LIBRARY_ROOT = path.resolve(__dirname, '../../../codebase-rnw-components-v2');
-
-// Tell Metro to watch the shared source and the library outside the Expo project root
-config.watchFolders = [...(config.watchFolders || []), SRC_ROOT, LIBRARY_ROOT];
+// Tell Metro to watch the shared source outside the Expo project root
+config.watchFolders = [...(config.watchFolders || []), SRC_ROOT];
 
 const CLIENT_MODULES = path.resolve(__dirname, 'node_modules');
 

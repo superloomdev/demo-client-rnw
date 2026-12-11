@@ -21,7 +21,7 @@
     "@superloomdev/js-client-helper-themer-template-default": "^1.0.0",
     "@superloomdev/js-helper-debug": "^1.0.0",
     "@superloomdev/js-helper-utils": "^1.0.0",
-    "@superloomdev/rnw-components": "file:../../../codebase-rnw-components-v2",
+    "@superloomdev/rnw-components": "1.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",

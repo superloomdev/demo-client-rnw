@@ -34,16 +34,13 @@ Always delete `node_modules` and `package-lock.json` before testing. Consumer re
 
 ## Component library dependency
 
-`@superloomdev/rnw-components` is `file:`-linked from the sibling `codebase-rnw-components-v2` until it is published at launch. It imports no framework: `src/app-core/loader.js` imports React, React Native and react-native-svg once and passes them to `createSystem` through `shared_libs` (`React`, `ReactNative`, `Svg`). Icons are theme tokens drawn by the library; there is no Icons host adapter.
+`@superloomdev/rnw-components` installs from the GitHub Packages registry at `1.0.0`, like every other dependency. It imports no framework: `src/app-core/loader.js` imports React, React Native and react-native-svg once and passes them to `createSystem` through `shared_libs` (`React`, `ReactNative`, `Svg`). Icons are theme tokens drawn by the library; there is no Icons host adapter.
 
-CI and the native gate check the library out at the ref named in `library.ref` (a branch, tag or SHA; the native gate's `library_ref` input overrides it). It names `main` except while a milestone branch depends on published theme packages `main` cannot use; the change that merges that branch sets it back to `main`. `npm run verify` refuses to run unless the sibling checkout is that ref as pushed, with a clean tree.
-
-Bundler requirements this imposes, both hosts:
+Bundler requirements, both hosts:
 
 - `react-native` resolves to `react-native-web` on web; `.web.js` files resolve before `.js`.
 - `@react-native/assets-registry/registry` resolves to `react-native-web/dist/modules/AssetRegistry/index.js` (react-native-svg's web build imports it).
 - `node:module` resolves to the host's `node-module-stub.js` (helper-utils imports `createRequire` for Node-only JSON loading).
-- The library's real path (the sibling repo) is watched by Metro and allowed by the Vite dev server.
 
 ## Hooks
 
