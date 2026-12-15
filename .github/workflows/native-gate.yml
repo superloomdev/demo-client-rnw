@@ -46,18 +46,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Install and build web host
-        working-directory: codebase-demo-client-rnw-v2/hosts/web
+        working-directory: codebase-demo-client-rnw/hosts/web
         run: |
           npm ci
           npx vite build
       - name: Install web walker
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           npm ci
           npx playwright install --with-deps chromium
@@ -69,7 +69,7 @@ jobs:
       # outputDir at the start of every run, so a report left there does not
       # survive the next walk
       - name: Run the web walker at the iOS room
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         env:
           WALK_VIEWPORT: '402'
         run: |
@@ -77,7 +77,7 @@ jobs:
           mkdir -p walk-out
           mv test-results/walk walk-out/ios
       - name: Run the web walker at the Android room
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         env:
           WALK_VIEWPORT: '320'
         run: |
@@ -87,13 +87,13 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: web-walk-ios
-          path: codebase-demo-client-rnw-v2/walk-out/ios/
+          path: codebase-demo-client-rnw/walk-out/ios/
           retention-days: 14
       - name: Upload web reports (Android room)
         uses: actions/upload-artifact@v7
         with:
           name: web-walk-android
-          path: codebase-demo-client-rnw-v2/walk-out/android/
+          path: codebase-demo-client-rnw/walk-out/android/
           retention-days: 14
 
   ios:
@@ -105,7 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -116,19 +116,19 @@ jobs:
           name: web-walk-ios
           path: web-walk-ios
       - name: Install native assertion tools
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npm ci
       - name: Cache Pods
         uses: actions/cache@v6
         with:
-          path: codebase-demo-client-rnw-v2/hosts/expo/ios/Pods
-          key: pods-${{ hashFiles('codebase-demo-client-rnw-v2/hosts/expo/package-lock.json') }}
+          path: codebase-demo-client-rnw/hosts/expo/ios/Pods
+          key: pods-${{ hashFiles('codebase-demo-client-rnw/hosts/expo/package-lock.json') }}
       # iOS confirms a custom-scheme link opened from outside the app with a
       # dialog no simulator command can tap, so this build carries the walk
       # server address (inlined at bundle time) and the app boots into the
       # autopilot, which takes its commands from the server
       - name: Install, prebuild and build Release on the simulator
-        working-directory: codebase-demo-client-rnw-v2/hosts/expo
+        working-directory: codebase-demo-client-rnw/hosts/expo
         env:
           EXPO_PUBLIC_WALK_SERVER: http://localhost:8787
         run: |
@@ -141,21 +141,21 @@ jobs:
           echo "simulator: $DEVICE"
           npx expo run:ios --configuration Release --device "$DEVICE" --no-bundler
       - name: Walk every template
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           mkdir -p walk-out
           node scripts/walk-server.js --port 8787 --out walk-out > walk-out/walk-server.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://localhost:8787/health && break; sleep 1; done
           node scripts/native-walk.js --platform ios --out walk-out --mode command
       - name: Assert the reports
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: node scripts/walk-assert.js --platform ios --dir walk-out --web ../web-walk-ios
       - name: Upload iOS evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ios-walk
-          path: codebase-demo-client-rnw-v2/walk-out/
+          path: codebase-demo-client-rnw/walk-out/
           retention-days: 14
 
   android:
@@ -168,7 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -183,10 +183,10 @@ jobs:
           name: web-walk-android
           path: web-walk-android
       - name: Install native assertion tools
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npm ci
       - name: Install, prebuild and assemble Release
-        working-directory: codebase-demo-client-rnw-v2/hosts/expo
+        working-directory: codebase-demo-client-rnw/hosts/expo
         run: |
           npm ci
           npx expo prebuild --platform android --no-install
@@ -203,7 +203,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          working-directory: codebase-demo-client-rnw-v2
+          working-directory: codebase-demo-client-rnw
           script: |
             adb install hosts/expo/android/app/build/outputs/apk/release/app-release.apk
             mkdir -p walk-out
@@ -211,14 +211,14 @@ jobs:
             sleep 3
             node scripts/native-walk.js --platform android --out walk-out --report-host 10.0.2.2
       - name: Assert the reports
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: node scripts/walk-assert.js --platform android --dir walk-out --web ../web-walk-android
       - name: Upload Android evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android-walk
-          path: codebase-demo-client-rnw-v2/walk-out/
+          path: codebase-demo-client-rnw/walk-out/
           retention-days: 14
 
   # Tablet walks (workflow_dispatch only): the iPad job walks portrait and
@@ -242,18 +242,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Install and build web host
-        working-directory: codebase-demo-client-rnw-v2/hosts/web
+        working-directory: codebase-demo-client-rnw/hosts/web
         run: |
           npm ci
           npx vite build
       - name: Install web walker
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           npm ci
           npx playwright install --with-deps chromium
@@ -262,7 +262,7 @@ jobs:
       # 16-a-side padding subtracts 32 (run 47227217240: native gridWidth
       # 802 and 1178)
       - name: Run the web walker at the iPad portrait room
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         env:
           WALK_VIEWPORT: '834'
         run: |
@@ -270,7 +270,7 @@ jobs:
           mkdir -p walk-out
           mv test-results/walk walk-out/ipad-portrait
       - name: Run the web walker at the iPad landscape room
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         env:
           WALK_VIEWPORT: '1210'
         run: |
@@ -278,7 +278,7 @@ jobs:
           mv test-results/walk walk-out/ipad-landscape
       # A Pixel Tablet boots landscape at 1280dp, the expanded class; the iPad covers medium (portrait) and expanded (landscape)
       - name: Run the web walker at the Android tablet room
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         env:
           WALK_VIEWPORT: '1280'
         run: |
@@ -288,7 +288,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: web-walk-tablets
-          path: codebase-demo-client-rnw-v2/walk-out/
+          path: codebase-demo-client-rnw/walk-out/
           retention-days: 14
 
   ios-tablet:
@@ -301,7 +301,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -312,15 +312,15 @@ jobs:
           name: web-walk-tablets
           path: web-walk-tablets
       - name: Install native assertion tools
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npm ci
       - name: Cache Pods
         uses: actions/cache@v4
         with:
-          key: pods-${{ hashFiles('codebase-demo-client-rnw-v2/hosts/expo/ios/Podfile.lock') }}
-          path: codebase-demo-client-rnw-v2/hosts/expo/ios/Pods
+          key: pods-${{ hashFiles('codebase-demo-client-rnw/hosts/expo/ios/Podfile.lock') }}
+          path: codebase-demo-client-rnw/hosts/expo/ios/Pods
       - name: Install, prebuild and build Release on the iPad
-        working-directory: codebase-demo-client-rnw-v2/hosts/expo
+        working-directory: codebase-demo-client-rnw/hosts/expo
         env:
           EXPO_PUBLIC_WALK_SERVER: 'http://localhost:8787'
         run: |
@@ -331,14 +331,14 @@ jobs:
           echo "simulator: $DEVICE"
           npx expo run:ios --configuration Release --device "$DEVICE" --no-bundler
       - name: Walk every template (portrait)
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           mkdir -p walk-out/ipad-portrait
           node scripts/walk-server.js --port 8787 --out walk-out/ipad-portrait > walk-out/ipad-portrait/walk-server.log 2>&1 & echo $! > walk-out/ipad-portrait/server.pid
           sleep 3
           node scripts/native-walk.js --platform ios --out walk-out/ipad-portrait --mode command
       - name: Rotate and walk every template (landscape)
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           # The keystroke alone went to whatever window held focus and the
           # walk ran in portrait (runs 47012455723, 47190157771: native
@@ -379,7 +379,7 @@ jobs:
           sleep 3
           node scripts/native-walk.js --platform ios --out walk-out/ipad-landscape --mode command --port 8787
       - name: Assert the reports
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: |
           node scripts/walk-assert.js --platform ios --dir walk-out/ipad-portrait --web ../web-walk-tablets/ipad-portrait
           node scripts/walk-assert.js --platform ios --dir walk-out/ipad-landscape --web ../web-walk-tablets/ipad-landscape
@@ -388,7 +388,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ipad-walk
-          path: codebase-demo-client-rnw-v2/walk-out/
+          path: codebase-demo-client-rnw/walk-out/
           retention-days: 14
 
   android-tablet:
@@ -402,7 +402,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -417,10 +417,10 @@ jobs:
           name: web-walk-tablets
           path: web-walk-tablets
       - name: Install native assertion tools
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npm ci
       - name: Install, prebuild and assemble Release
-        working-directory: codebase-demo-client-rnw-v2/hosts/expo
+        working-directory: codebase-demo-client-rnw/hosts/expo
         run: |
           npm ci
           npx expo prebuild --platform android --no-install
@@ -438,7 +438,7 @@ jobs:
           target: google_apis
           profile: pixel_tablet
           disable-animations: true
-          working-directory: codebase-demo-client-rnw-v2
+          working-directory: codebase-demo-client-rnw
           script: |
             adb install hosts/expo/android/app/build/outputs/apk/release/app-release.apk
             mkdir -p walk-out
@@ -446,12 +446,12 @@ jobs:
             sleep 3
             node scripts/native-walk.js --platform android --out walk-out --report-host 10.0.2.2
       - name: Assert the reports
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: node scripts/walk-assert.js --platform android --dir walk-out --web ../web-walk-tablets/android-tablet
       - name: Upload Android tablet evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: android-tablet-walk
-          path: codebase-demo-client-rnw-v2/walk-out/
+          path: codebase-demo-client-rnw/walk-out/
           retention-days: 14

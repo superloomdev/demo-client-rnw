@@ -1,4 +1,4 @@
-# demo-client-rnw-v2
+# demo-client-rnw
 
 The proving ground for the generic Superloom React Native Web component library: one shared app source (`src/`) rendered by two hosts - Vite for web (`hosts/web/`) and Expo with Metro for web, iOS and Android (`hosts/expo/`) - under every template the library supports, with sparse brand layers on top.
 

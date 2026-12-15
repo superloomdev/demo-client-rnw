@@ -1,4 +1,4 @@
-# AGENTS.md - codebase-demo-client-rnw-v2
+# AGENTS.md - codebase-demo-client-rnw
 
 ## Build and test commands
 

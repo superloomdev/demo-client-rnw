@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOWS = join(REPO_ROOT, '.github', 'workflows');
-const CHECKOUT = 'codebase-demo-client-rnw-v2';
+const CHECKOUT = 'codebase-demo-client-rnw';
 
 
 /********************************************************************
