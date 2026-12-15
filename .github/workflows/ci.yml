@@ -103,13 +103,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Install and test
-        working-directory: codebase-demo-client-rnw-v2/src/_test
+        working-directory: codebase-demo-client-rnw/src/_test
         run: |
           npm ci
           npm test
@@ -123,31 +123,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Install and build web host
-        working-directory: codebase-demo-client-rnw-v2/hosts/web
+        working-directory: codebase-demo-client-rnw/hosts/web
         run: |
           npm ci
           npx vite build
       - name: Install root deps
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npm ci
       - name: Install Playwright browsers
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npx playwright install --with-deps chromium
       - name: Run E2E
-        working-directory: codebase-demo-client-rnw-v2
+        working-directory: codebase-demo-client-rnw
         run: npx playwright test
       - name: Upload E2E results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: e2e-results
-          path: codebase-demo-client-rnw-v2/test-results/
+          path: codebase-demo-client-rnw/test-results/
           retention-days: 7
 
   expo-web:
@@ -159,13 +159,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          path: codebase-demo-client-rnw-v2
+          path: codebase-demo-client-rnw
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           registry-url: 'https://npm.pkg.github.com'
       - name: Expo web export
-        working-directory: codebase-demo-client-rnw-v2/hosts/expo
+        working-directory: codebase-demo-client-rnw/hosts/expo
         run: |
           npm ci
           npx expo export --platform web --output-dir dist
