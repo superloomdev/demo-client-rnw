@@ -4,7 +4,7 @@ description: Pre-commit protocol and code quality for demo-client-rnw
 
 # Demo Client RNW Workflow
 
-The pre-commit protocol for the demo-client-rnw app. Run before every commit or push. No commit happens until all three gates pass locally.
+The pre-commit protocol for the demo-client-rnw app. Pass the local gates before commit. Before a push to `main`, also run full local verification.
 
 Invoke as: `/demo-client-rnw`
 
@@ -18,10 +18,9 @@ Invoke as: `/demo-client-rnw`
 
 Wipe `node_modules/` and `package-lock.json` for a truly clean state. Everything must come from the registry - no stale dependencies, no hoisted modules from a previous session.
 
-// turbo
 ```bash
 # Cwd = codebase-demo-client-rnw/hosts/web
-rm -rf node_modules package-lock.json && npm install 2>&1 | tail -5
+set -o pipefail; rm -rf node_modules package-lock.json && npm install 2>&1 | tail -5
 ```
 
 ### Gate 2: Lint
@@ -29,31 +28,23 @@ rm -rf node_modules package-lock.json && npm install 2>&1 | tail -5
 // turbo
 ```bash
 # Cwd = codebase-demo-client-rnw
-npm run lint 2>&1 | tail -10
+set -o pipefail; npm run lint 2>&1 | tail -10
 ```
 
 Must exit `0` with no errors and no warnings.
 
 ### Gate 3: Playwright e2e tests
 
-Start the web host, wait for it to be ready, then run the Playwright test suite.
+Build the web host. Then run the guarded Playwright suite. Its configuration starts the preview and walk servers, waits for readiness and stops both servers after testing.
 
-// turbo
 ```bash
 # Cwd = codebase-demo-client-rnw/hosts/web
-npm run dev &
-sleep 5
+npm run build
 ```
 
-// turbo
 ```bash
 # Cwd = codebase-demo-client-rnw
-npx playwright test 2>&1 | tail -30
-```
-
-After tests, stop the web host:
-```bash
-kill %1 2>/dev/null
+set -o pipefail; npm run test:e2e 2>&1 | tail -30
 ```
 
 Must exit `0` with all tests passing.
@@ -62,9 +53,9 @@ Must exit `0` with all tests passing.
 
 Only after all three gates pass:
 
-1. `git add` the files belonging to this repo
-2. Commit with a descriptive message
-3. Push - CI will run the same gates again
+1. Stage the files in scope for this commit.
+2. Commit with a descriptive message.
+3. Before each push to `main`, run `npm run verify` from the repository root on the exact content you will push. If that content changes, run it again. The pre-push hook checks the stamp from full verification.
 
 If any gate fails, fix the issue before committing. Never push with a known failure.
 
