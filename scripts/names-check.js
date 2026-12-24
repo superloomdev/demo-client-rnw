@@ -11,6 +11,8 @@
 //
 // Usage: node scripts/names-check.js   (the self-test, then every tracked file)
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -52,12 +54,16 @@ export function findInJavascript (source) {
   let line = 1;
   let last = '\n';
   let member = false;
+
+  // Read one token at a time
   while (at < source.length) {
+    // Read the character and the one after it
     const char = source[at];
     const next = source[at + 1];
 
     // A line comment and a block comment are citations
     if (char === '/' && (next === '/' || next === '*')) {
+      // Find the end of the comment and move past it
       const end = next === '/' ? source.indexOf('\n', at) : source.indexOf('*/', at + 2);
       const stop = end === -1 ? source.length : next === '/' ? end : end + 2;
       line += countLines(source, at, stop);
@@ -67,18 +73,28 @@ export function findInJavascript (source) {
 
     // A regular expression is text
     if (char === '/' && REGEX_BEFORE.includes(last)) {
+      // Find the end of the expression, where a slash in a class does not close it
       let end = at + 1;
       let inClass = false;
+
+      // Read to the closing slash or to the end of the line
       while (end < source.length && source[end] !== '\n' && (source[end] !== '/' || inClass)) {
+        // Skip an escaped character and follow the class brackets
         if (source[end] === '\\') {
           end += 1;
         } else if (source[end] === '[') {
+          // An opening bracket starts a class
           inClass = true;
         } else if (source[end] === ']') {
+          // A closing bracket ends the class
           inClass = false;
         }
+
+        // Move to the next character
         end += 1;
       }
+
+      // Move past the expression, which counts as a value
       at = end + 1;
       last = 'x';
       continue;
@@ -86,16 +102,25 @@ export function findInJavascript (source) {
 
     // A string is text, except where it is a property key
     if (char === '\'' || char === '"' || char === '`') {
+      // Find the closing quote
       let end = at + 1;
+
+      // Skip an escaped character with the backslash before it
       while (end < source.length && source[end] !== char) {
         end += source[end] === '\\' ? 2 : 1;
       }
+
+      // Tell from the code around the string if it is a key
       const text = source.slice(at + 1, end);
       const after = source.slice(end + 1).trimStart();
       const isKey = (after.startsWith(':') && (last === '{' || last === ',')) || (last === '[' && member && after.startsWith(']'));
+
+      // Record a key that starts with an underscore
       if (isKey && NAME.test(text)) {
         record(found, line, NAME.exec(text)[0]);
       }
+
+      // Move past the string, which counts as a value
       line += countLines(source, at, end);
       at = end + 1;
       last = 'x';
@@ -104,10 +129,15 @@ export function findInJavascript (source) {
 
     // An identifier: a name when it starts with an underscore
     if (/[A-Za-z_$]/.test(char) && !(at > 0 && /[\w$]/.test(source[at - 1]))) {
+      // Read the whole word
       const word = /^[\w$]+/.exec(source.slice(at, at + 200))[0];
+
+      // Record a word that starts with an underscore
       if (NAME.test(word)) {
         record(found, line, word);
       }
+
+      // Move past the word; a keyword lets a regular expression follow
       at += word.length;
       last = REGEX_KEYWORDS.includes(word) ? '(' : 'x';
       continue;
@@ -117,15 +147,22 @@ export function findInJavascript (source) {
     if (char === '\n') {
       line += 1;
     }
+
+    // Remember if the bracket reads a member
     if (char === '[') {
       member = last === 'x' || last === ')' || last === ']';
     }
+
+    // Keep the last character that is not blank space
     if (!/\s/.test(char)) {
       last = char;
     }
+
+    // Move on to the next character
     at += 1;
   }
 
+  // Return the names in source order
   return found;
 
 }
@@ -143,13 +180,16 @@ export function findInJson (source) {
   // Read each line's keys
   const found = [];
   source.split('\n').forEach(function (text, index) {
+    // Read each key of the line
     for (const match of text.matchAll(/"(_[^"]*)"\s*:/g)) {
+      // Record a key outside the allowlist that starts with an underscore
       if (NAME.test(match[1])) {
         record(found, index + 1, match[1]);
       }
     }
   });
 
+  // Return the keys in line order
   return found;
 
 }
@@ -164,25 +204,36 @@ export function checkRepository () {
 
   // List the tracked files
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\0').filter(function (file) {
+    // Keep a file that is source and not build output
     return file !== '' && !SKIPPED.test(file);
   });
 
   // A path segment, then the file's own names
   const findings = [];
+
+  // Check each file
   for (const file of files) {
+    // Check each segment of the path
     for (const part of file.split('/')) {
+      // Report a segment that starts with an underscore
       if (part.startsWith('_') && !ALLOWED_PATHS.includes(part)) {
         findings.push(file + ' path ' + part);
       }
     }
+
+    // Pick the reader for the file's type
     const reader = /\.(js|mjs|cjs)$/.test(file) ? findInJavascript : file.endsWith('.json') ? findInJson : null;
+
+    // Read the names of a file that has a reader
     if (reader !== null) {
+      // Report each name with its file and line
       for (const hit of reader(readFileSync(join(REPO_ROOT, file), 'utf8'))) {
         findings.push(file + ':' + hit.line + ' ' + hit.name);
       }
     }
   }
 
+  // Return every finding
   return findings;
 
 }
@@ -207,12 +258,15 @@ export function runSelftest () {
     'call(__dirname); /* block _blocked */'
   ].join('\n');
   const found = findInJavascript(source).map(function (hit) {
+    // Join the line and the name of the finding
     return hit.line + ' ' + hit.name;
   });
   const json = findInJson('{\n  "plain": 1,\n  "_meta": 2\n}').map(function (hit) {
+    // Join the line and the key of the finding
     return hit.line + ' ' + hit.name;
   });
 
+  // Compare both lists with the names that were planted
   return JSON.stringify(found) === JSON.stringify(['2 _hover', '2 _quoted', '3 _declared', '3 _bracket', '4 _param', '4 __global']) &&
     JSON.stringify(json) === JSON.stringify(['3 _meta']);
 
@@ -255,14 +309,21 @@ function countLines (source, start, end) {
 
 // Run as a script: the self-test, then the repository
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Stop when the reader fails on the planted names
   if (!runSelftest()) {
     process.stdout.write('FAIL: names-check self-test: the reader missed a planted name or read text as one\n');
     process.exit(1);
   }
+
+  // Check the repository with the proven reader
   const findings = checkRepository();
+
+  // Stop with the list when a name is found
   if (findings.length > 0) {
     process.stdout.write('FAIL: a name starts with an underscore. Use the plain word.\n' + findings.join('\n') + '\n');
     process.exit(1);
   }
+
+  // Report a clean repository
   process.stdout.write('PASS: no name starts with an underscore\n');
 }

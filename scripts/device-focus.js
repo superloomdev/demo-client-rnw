@@ -15,10 +15,13 @@ about the app (`Application Not Responding: <id>`) is not the app.
 *********************************************************************/
 export function isAppFocused (dumpsys, appId) {
 
+  // Find the line that names the focused window
   const line = dumpsys.split('\n').find(function (entry) {
+    // Return true for the line of the focus
     return entry.includes('mCurrentFocus=');
   });
 
+  // Return true when the focused window is one of the app
   return line !== undefined && line.includes(' ' + appId + '/');
 
 }

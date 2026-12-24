@@ -18,6 +18,8 @@
 //          [--schemes light,dark]
 //          [--app-id com.anonymous.nimbusrnwdemo]
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -29,7 +31,11 @@ import { reportName, walkCases } from './walk-matrix.js';
 import { assertNativeScenePaint, NATIVE_SCENE_FAMILIES } from './native-scene-paint.js';
 
 const arg = function (flag, fallback) {
+
+  // Find the flag in the arguments
   const index = process.argv.indexOf(flag);
+
+  // Return the value after the flag, or the fallback
   return index === -1 ? fallback : process.argv[index + 1];
 };
 const PLATFORM = arg('--platform', '');
@@ -53,12 +59,16 @@ if (PLATFORM !== 'ios' && PLATFORM !== 'android') {
 }
 
 const FAMILIES = catalog.reduce(function (out, entry) {
+  // Keep a family one time
   if (!out.includes(entry.family)) {
     out.push(entry.family);
   }
+
+  // Return the families so far
   return out;
 }, []);
 for (const family of NATIVE_SCENE_FAMILIES) {
+  // Stop when the catalog has no required family
   if (!FAMILIES.includes(family)) {
     throw new Error('native-walk: no catalog coverage for required scene-paint family ' + family);
   }
@@ -74,10 +84,13 @@ Open a deep link on the booted device.
 *********************************************************************/
 function openLink (url) {
 
+  // Open the link in the iOS simulator
   if (PLATFORM === 'ios') {
     execFileSync('xcrun', ['simctl', 'openurl', 'booted', url], { stdio: 'inherit' });
     return;
   }
+
+  // Open the link on the Android device
   execFileSync('adb', ['shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', '"' + url + '"'], { stdio: 'inherit' });
 
 }
@@ -91,7 +104,9 @@ running is not an error.
 *********************************************************************/
 function stopApp () {
 
+  // Stop the app, which may not run
   try {
+    // Use the tool of the platform
     if (PLATFORM === 'ios') {
       execFileSync('xcrun', ['simctl', 'terminate', 'booted', APP_ID], { stdio: 'ignore' });
     } else {
@@ -111,10 +126,13 @@ Launch the app plainly (no URL), for command mode.
 *********************************************************************/
 function launchApp () {
 
+  // Start the app in the iOS simulator
   if (PLATFORM === 'ios') {
     execFileSync('xcrun', ['simctl', 'launch', 'booted', APP_ID], { stdio: 'inherit' });
     return;
   }
+
+  // Start the app on the Android device
   execFileSync('adb', ['shell', 'monkey', '-p', APP_ID, '-c', 'android.intent.category.LAUNCHER', '1'], { stdio: 'inherit' });
 
 }
@@ -131,14 +149,19 @@ Post a walk command to the server (command mode).
 *********************************************************************/
 async function postCommand (theme, family, scheme) {
 
+  // Send the command to the walk server
   const response = await fetch('http://localhost:' + PORT + '/command', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ theme: theme, family: family, scheme: scheme })
   });
+
+  // Stop when the server refused the command
   if (!response.ok) {
     throw new Error('native-walk: POST /command answered ' + response.status);
   }
+
+  // Read the answer so that the request ends
   await response.text();
 
 }
@@ -155,10 +178,13 @@ Start a walk: a deep link in link mode, a server command in command mode.
 *********************************************************************/
 async function startWalk (theme, family, scheme) {
 
+  // Send a command when the app reads the server
   if (MODE === 'command') {
     await postCommand(theme, family, scheme);
     return;
   }
+
+  // Build the link with the theme and the scheme, and open it
   const reportUrl = 'http://' + HOST + ':' + PORT + '/report';
   const query = '?theme=' + encodeURIComponent(theme) + '&scheme=' + encodeURIComponent(scheme);
   openLink(family
@@ -182,6 +208,7 @@ error, because the focus check after it is what decides.
 *********************************************************************/
 function tryShell (args) {
 
+  // Run the command, which some images refuse
   try {
     execFileSync('adb', ['shell'].concat(args), { stdio: 'ignore' });
   } catch {
@@ -203,6 +230,7 @@ obscured (it is still written, so the evidence shows what covered it).
 *********************************************************************/
 function screenshot (file) {
 
+  // Take the image of the iOS simulator
   if (PLATFORM === 'ios') {
     execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', file], { stdio: 'inherit' });
     return;
@@ -210,14 +238,21 @@ function screenshot (file) {
 
   // Close whatever system dialog covers the app, then confirm the app has focus
   let focused = false;
+
+  // Try three times to give the app the focus
   for (let attempt = 0; attempt < 3 && !focused; attempt++) {
+    // Close the dialogs, then read which window has the focus
     tryShell(['am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS']);
     execFileSync('sleep', ['1']);
     focused = isAppFocused(execFileSync('adb', ['shell', 'dumpsys', 'window'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }), APP_ID);
   }
+
+  // Record an image that another window can cover
   if (!focused) {
     obscured.push(file);
   }
+
+  // Save the image of the Android device
   writeFileSync(file, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
 
 }
@@ -234,16 +269,22 @@ Wait for a file to appear.
 *********************************************************************/
 async function waitForFile (file, seconds, started) {
 
+  // Read the time when the wait ends
   const deadline = Date.now() + seconds * 1000;
+
+  // Look for the file one time each second
   while (Date.now() < deadline) {
+    // Return true for a file written after the start
     if (existsSync(file) && statSync(file).mtimeMs >= started) {
       return true;
     }
     await new Promise(function (done) {
+      // End the wait after one second
       setTimeout(done, 1000);
     });
   }
 
+  // Return false when the file did not come
   return false;
 
 }
@@ -263,18 +304,23 @@ crash. A refusal is not an error: the timeout still names the miss.
 *********************************************************************/
 function captureAndroidEvidence (theme) {
 
+  // Only Android has these logs
   if (PLATFORM !== 'android') {
     return;
   }
+
+  // Save the process id of the app
   try {
     const pid = execFileSync('adb', ['shell', 'pidof', APP_ID], { encoding: 'utf8' });
     writeFileSync(join(OUT, PLATFORM + '-' + theme + '-pid.txt'), pid);
   } catch {
+    // Record that the app does not run
     writeFileSync(join(OUT, PLATFORM + '-' + theme + '-pid.txt'), 'not running\n');
   }
   // The crash buffer holds only fatals; the system buffer names the process
   // death; the error-only main tail keeps the JS trace over the GMS chatter
   for (const capture of [['crash', []], ['system', ['ActivityManager:D', 'lowmemorykiller:D', 'DEBUG:D', '*:S']], ['main', ['*:E']]]) {
+    // Save this log buffer
     try {
       const log = execFileSync('adb', ['logcat', '-d', '-b', capture[0], '-t', '8000'].concat(capture[1]), { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       writeFileSync(join(OUT, PLATFORM + '-' + theme + '-logcat-' + capture[0] + '.txt'), log);
@@ -298,6 +344,7 @@ if (MODE === 'command') {
 }
 
 for (const entry of CASES) {
+  // Read the case and its name
   const theme = entry.theme;
   const scheme = entry.scheme;
   const caseId = theme + '-' + scheme;
@@ -305,27 +352,39 @@ for (const entry of CASES) {
   // Walk every family and wait for the report
   const report = join(OUT, reportName({ platform: PLATFORM, theme: theme, scheme: scheme }));
   process.stdout.write('native-walk: ' + PLATFORM + ' ' + caseId + ' (' + MODE + ') -> ' + report + '\n');
+
+  // Start from a stopped app when a link opens it
   if (MODE === 'link') {
     stopApp();
   }
+
+  // Start the walk of each family
   const started = Date.now();
   await startWalk(theme, null, scheme);
+
+  // Record a report that did not come, with its evidence
   if (!await waitForFile(report, TIMEOUT_S, started)) {
+    // Save what the device shows and go to the next case
     missing.push(report);
     screenshot(join(OUT, PLATFORM + '-' + caseId + '-TIMEOUT.png'));
     captureAndroidEvidence(caseId);
     continue;
   }
 
+  // Read the background that the report names
   const background = JSON.parse(readFileSync(report, 'utf8')).tokens['color.background'];
   // One screenshot per family
   for (const family of FAMILIES) {
+    // Open the family and give it time to draw
     await startWalk(theme, family, scheme);
     await new Promise(function (done) {
+      // End the wait after five seconds
       setTimeout(done, 5000);
     });
     const file = join(OUT, PLATFORM + '-' + caseId + '-' + family + '.png');
     screenshot(file);
+
+    // Check the painted page of a family that needs it
     if (NATIVE_SCENE_FAMILIES.includes(family)) {
       assertNativeScenePaint(PNG.sync.read(readFileSync(file)), background);
       process.stdout.write('native-walk: scene paint ' + PLATFORM + ' / ' + caseId + ' / ' + family + ' PASS\n');

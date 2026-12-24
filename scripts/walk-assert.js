@@ -25,13 +25,19 @@
 //          [--schemes light,dark]
 // Exit 1 on any failure; prints one PASS/FAIL line per check.
 
+/* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
+
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { reportName, walkCases } from './walk-matrix.js';
 
 const arg = function (flag, fallback) {
+
+  // Find the flag in the arguments
   const index = process.argv.indexOf(flag);
+
+  // Return the value after the flag, or the fallback
   return index === -1 ? fallback : process.argv[index + 1];
 };
 const PLATFORM = arg('--platform', '');
@@ -56,7 +62,10 @@ Record one check.
 *********************************************************************/
 function check (ok, message) {
 
+  // Print the result of the check
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + message + '\n');
+
+  // Record a check that failed
   if (!ok) {
     failures.push(message);
   }
@@ -65,15 +74,20 @@ function check (ok, message) {
 
 
 for (const entry of CASES) {
+  // Read the theme and the scheme of the case
   const theme = entry.theme;
   const scheme = entry.scheme;
 
   // The report must exist and parse
   const file = join(DIR, reportName({ platform: PLATFORM, theme: theme, scheme: scheme }));
+
+  // Record a report that is not there
   if (!existsSync(file)) {
     check(false, theme + ': report ' + file + ' exists');
     continue;
   }
+
+  // Read the report
   const report = JSON.parse(readFileSync(file, 'utf8'));
 
   // Identity, errors, coverage and sizes
@@ -81,11 +95,13 @@ for (const entry of CASES) {
     theme + ': report is for ' + PLATFORM + ' / ' + theme + ' / ' + scheme);
   check(Array.isArray(report.errors) && report.errors.length === 0, theme + ': zero render errors ' + JSON.stringify(report.errors));
   const missingAdapters = (report.diagnostics || []).filter(function (diagnostic) {
+    // Return true for a host adapter that is not there
     return diagnostic.code === 'adapter_missing';
   });
   check(missingAdapters.length === 0, theme + ': no adapter_missing diagnostic ' + JSON.stringify(missingAdapters));
   check(report.cells.length === report.expectedCells, theme + ': ' + report.cells.length + ' of ' + report.expectedCells + ' cells measured');
   const empty = report.cells.filter(function (cell) {
+    // Return true for a cell with no size
     return !(cell.width > 0 && cell.height > 0);
   });
   check(empty.length === 0, theme + ': every cell has a size ' + JSON.stringify(empty));
@@ -93,30 +109,46 @@ for (const entry of CASES) {
 
   // Fonts: sans and mono must be drawn as named; the others are reported
   check(report.fonts.length >= 1, theme + ': font roles reported');
+
+  // Check the fonts of the report
   for (const font of report.fonts) {
+    // A required font must be drawn as named
     if (REQUIRED_FONTS.includes(font.role)) {
       check(font.loaded === true, theme + ': ' + font.role + ' "' + font.family + '" drawn as named (drawn "' + font.drawn + '")');
     } else if (!font.loaded) {
+      // Report another font that the host does not carry
       warnings.push(theme + ': ' + font.role + ' "' + font.family + '" not carried by the host; drawn in "' + font.drawn + '"');
     }
   }
 
   // Geometry against the web walker
   if (WEB) {
+    // Find the web report of the same case
     const webFile = join(resolve(WEB), reportName({ platform: 'web', theme: theme, scheme: scheme }));
+
+    // Record a web report that is not there
     if (!existsSync(webFile)) {
       check(false, theme + ': web report ' + webFile + ' exists');
       continue;
     }
+
+    // Read the web report and check its identity
     const web = JSON.parse(readFileSync(webFile, 'utf8'));
     check(web.platform === 'web' && web.theme === theme && web.scheme === scheme,
       theme + ': web baseline is the same theme and scheme ' + scheme);
+
+    // Check that the web page drew the required fonts
     for (const font of web.fonts.filter(function (entry) {
+      // Return true for a required font
       return REQUIRED_FONTS.includes(entry.role);
     })) {
       check(font.loaded === true, theme + ': web baseline drew ' + font.role + ' "' + font.family + '" as named (drawn "' + font.drawn + '")');
     }
+
+    // Index the web cells by component and state
     const webCells = {};
+
+    // Keep each cell under its name
     for (const cell of web.cells) {
       webCells[cell.component + '/' + cell.state] = cell;
     }
@@ -133,11 +165,16 @@ for (const entry of CASES) {
       check(false, theme + ': native report carries no resolved form class');
       continue;
     }
+
+    // Record a web report of another form class
     if (web.resolvedForm !== report.resolvedForm) {
       check(false, theme + ': web resolvedForm ' + web.resolvedForm + ' != native ' + report.resolvedForm + ': not the same class');
       continue;
     }
+
+    // Compare each cell with the web cell
     for (const cell of report.cells) {
+      // Find the web cell and compare both sizes
       const key = cell.component + '/' + cell.state;
       const other = webCells[key];
       const ok = other !== undefined && Math.abs(cell.width - other.width) <= WIDTH_TOLERANCE &&
