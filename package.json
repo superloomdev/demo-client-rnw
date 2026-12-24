@@ -13,8 +13,8 @@
     "lint:fix": "eslint . --fix",
     "test:e2e": "node scripts/guard.js --seconds 3600 -- npx playwright test",
     "verify": "node scripts/guard.js --seconds 3600 -- node scripts/verify.js",
-    "verify:fast": "node scripts/verify.js --fast",
-    "verify:gates": "node scripts/verify.js --gates",
+    "verify:fast": "node scripts/guard.js --seconds 3600 -- node scripts/verify.js --fast",
+    "verify:gates": "node scripts/guard.js --seconds 3600 -- node scripts/verify.js --gates",
     "walk-server": "node scripts/walk-server.js"
   },
   "devDependencies": {

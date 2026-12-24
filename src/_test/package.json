@@ -3,7 +3,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node ../../scripts/guard.js -- node --import ./harness/register.js --test test-*.js"
+    "test": "node ../../scripts/guard.js -- npm run test:raw --silent",
+    "test:raw": "node --import ./harness/register.js --test test-*.js"
   },
   "dependencies": {
     "@superloomdev/js-client-helper-font": "^1.0.0",

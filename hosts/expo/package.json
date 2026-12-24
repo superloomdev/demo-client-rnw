@@ -11,6 +11,8 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web --host localhost",
+    "build": "node ../../scripts/guard.js -- npm run build:raw --silent",
+    "build:raw": "expo export --platform web",
     "android": "expo run:android",
     "ios": "expo run:ios"
   },

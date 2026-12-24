@@ -10,7 +10,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node ../../scripts/guard.js -- npm run build:raw --silent",
+    "build:raw": "vite build",
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
