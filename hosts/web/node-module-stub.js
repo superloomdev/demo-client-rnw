@@ -2,7 +2,10 @@
 // createRequire is not available. helper-utils uses it for JSON loading
 // which is not needed in the browser bundle.
 export function createRequire () {
+
+  // Return a loader that no browser path calls
   return function () {
+    // Refuse the call
     throw new Error('createRequire is not available in the browser');
   };
 }

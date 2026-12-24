@@ -18,10 +18,14 @@ export default defineConfig({
       name: 'js-jsx-loader',
       enforce: 'pre',
       async transform (code, id) {
+
+        // Read the JSX of the app source
         if (/\/src\/.*\.js$/.test(id) && !id.includes('node_modules')) {
           const result = await transformWithEsbuild(code, id, { loader: 'jsx', jsx: 'automatic', sourcemap: true });
           return { code: result.code, map: result.map };
         }
+
+        // Leave each other file as it is
         return null;
       }
     },

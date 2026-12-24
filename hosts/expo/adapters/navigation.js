@@ -13,16 +13,25 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
   // hooks itself, so it hands out a stable callback bound lazily on call.
   let router = null;
 
+  // Change the parameters of the current route
   function setParams (updates) {
+
+    // Leave when the router is not there yet
     if (router === null) {
       return;
     }
+
+    // Pass the change to the router
     router.setParams(updates);
   }
 
   // Mounted once under the layout so the router reaches this closure
   function NavigationHooks () {
+
+    // Keep the router for the adapter
     router = useRouter();
+
+    // Draw nothing
     return null;
   }
 

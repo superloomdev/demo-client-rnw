@@ -31,16 +31,20 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
   // Font extension contract over the faces the page declares and loaded
   const adapter = {
     loadManifest: function () {
+
       // Return success: main.jsx has loaded every declared face before rendering
       return Promise.resolve({ success: true, error: null });
     },
     isReady: function () {
+
       // Return true: the first render waits for the faces in main.jsx
       return true;
     },
     isFamilyLoaded: function (family) {
+
       // Return whether the browser holds a loaded face of this family
       return Array.from(document.fonts).some(function (face) {
+        // Return true for a loaded face of the family
         return face.family.replace(/["']/g, '') === family && face.status === 'loaded';
       });
     }

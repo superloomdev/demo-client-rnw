@@ -35,9 +35,13 @@ config.resolver.unstable_enablePackageExports = true;
 // whose `createRequire` returns a loader that throws only if it is called
 const NODE_MODULE_STUB = path.resolve(__dirname, 'node-module-stub.js');
 config.resolver.resolveRequest = function (context, moduleName, platform) {
+
+  // Replace the Node module with the stub
   if (moduleName === 'node:module') {
     return { type: 'sourceFile', filePath: NODE_MODULE_STUB };
   }
+
+  // Return the normal result for each other module
   return context.resolveRequest(context, moduleName, platform);
 };
 

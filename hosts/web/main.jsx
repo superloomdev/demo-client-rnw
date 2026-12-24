@@ -28,28 +28,41 @@ const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter };
 // Pick the screen for the current path
 function Screen () {
 
+  // Read the path and the parameters
   const segments = window.location.pathname.split('/').filter(Boolean);
   const params = new URLSearchParams(window.location.search);
 
+  // Open the page of the system widgets
   if (segments[0] === 'showcase' && segments[1] === 'system-widgets') {
     return <SystemWidgetsPage />;
   }
+
+  // Open the page of a family
   if (segments[0] === 'showcase' && segments[1]) {
     return <FamilyPage family={decodeURIComponent(segments[1])} />;
   }
+
+  // Open the walker
   if (segments[0] === 'walk') {
     return <Walker family={segments[1] ? decodeURIComponent(segments[1]) : undefined} report={params.get('report') || undefined} />;
   }
+
+  // Open the sign-in sample
   if (segments[0] === 'samples' && segments[1] === 'sign-in') {
     return <SignIn />;
   }
+
+  // Open the settings sample
   if (segments[0] === 'samples' && segments[1] === 'settings') {
     return <Settings />;
   }
+
+  // Open the records sample
   if (segments[0] === 'samples' && segments[1] === 'records') {
     return <Records />;
   }
 
+  // Open the index for each other path
   return <ShowcaseIndex />;
 
 }
@@ -58,10 +71,12 @@ function Screen () {
 // Themed app: reads the selection from the URL once per load
 function App () {
 
+  // Read the theme provider and the parameters
   const Lib = useLib();
   const { ThemeProvider } = Lib.ThemeContext;
   const params = new URLSearchParams(window.location.search);
 
+  // Return the themed app
   return (
     <ThemeProvider
       profile={params.get('profile') || params.get('theme') || params.get('template') || undefined}
@@ -84,8 +99,10 @@ function App () {
 // A face that fails stays unloaded and is reported by the fonts adapter.
 const root = createRoot(document.getElementById('root'));
 Promise.allSettled(DECLARED_FACES.map(function (face) {
+  // Return the load of this face
   return document.fonts.load(face);
 })).then(function () {
+  // Draw the app after the faces are done
   root.render(
     <LibProvider adapters={ADAPTERS}>
       <App />

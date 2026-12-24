@@ -33,6 +33,7 @@ async function pickFiles (Utils, options) {
   // Pass the MIME types the accept list names; none means any file
   const accept = Array.isArray(options.accept) ? options.accept : [];
   const types = accept.filter(function (entry) {
+    // Return true for a MIME type
     return typeof entry === 'string' && entry.includes('/');
   });
 
@@ -49,6 +50,7 @@ async function pickFiles (Utils, options) {
 
   // Return the entries in the library's shape
   return result.assets.map(function (asset) {
+    // Return the entry of this file
     return { name: asset.name, size: asset.size, type: typeof asset.mimeType === 'string' ? asset.mimeType : '' };
   });
 
@@ -76,19 +78,26 @@ function createActionSheet (React) {
 
     // Show the sheet while open; a choice calls its option
     React.useEffect(function () {
+      // Show nothing while the sheet is closed
       if (props.open !== true) {
         return undefined;
       }
+
+      // Show the system sheet with the options
       ActionSheetIOS.showActionSheetWithOptions({
         cancelButtonIndex: props.cancelButtonIndex,
         destructiveButtonIndex: props.destructiveButtonIndex,
         message: props.body,
         options: props.items.map(function (item) {
+          // Return the label of the option
           return item.text;
         }),
         title: props.title
       }, function (index) {
+        // Read the chosen option
         const item = props.items[index];
+
+        // Call the handler of the option
         if (item !== undefined && typeof item.onPress === 'function') {
           item.onPress();
         }
@@ -96,6 +105,7 @@ function createActionSheet (React) {
 
       // Closing or unmounting dismisses it
       return function () {
+        // Close the sheet
         ActionSheetIOS.dismissActionSheet();
       };
     }, [props.open]);
@@ -105,6 +115,7 @@ function createActionSheet (React) {
 
   }
 
+  // Return the component
   return SystemActionSheet;
 
 }
@@ -114,6 +125,8 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
 
   // The document picker reads the library's own type checks
   const FilePicker = function (options) {
+
+    // Return the picked files
     return pickFiles(Lib.Utils, options);
   };
 

@@ -28,11 +28,13 @@ const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Widgets: 
 // draws a plain safe area
 function NativeFrame (props) {
 
+  // Read the theme and the template of the scheme
   const Lib = useLib();
   const React = Lib.React;
   const ctx = Lib.ThemeContext.useThemeController();
   const template = ctx ? Lib.Themes.profiles[ctx.profileName].schemes[ctx.schemeName] : null;
 
+  // Return the safe area with the status bar over the page
   return React.createElement(SafeAreaView, {
     edges: ['top', 'right', 'bottom', 'left'],
     style: { flex: 1, backgroundColor: ctx ? ctx.theme['color.background'] : undefined }
@@ -46,6 +48,7 @@ function NativeFrame (props) {
 // Inner boot: hold render until host fonts are ready, then provide the theme
 function Boot () {
 
+  // Read the container and the parameters of the route
   const Lib = useLib();
   const React = Lib.React;
   const params = useGlobalSearchParams();
@@ -53,6 +56,7 @@ function Boot () {
   // Load fonts asynchronously via the font helper adapter
   const [fontsReady, setFontsReady] = React.useState(Lib.Fonts.isReady());
 
+  // Load the fonts one time
   React.useEffect(function () {
 
     // Already ready (system-only build) - skip the async load
@@ -62,6 +66,7 @@ function Boot () {
 
     // Trigger the async font load, then flip the ready flag
     Lib.Fonts.loadFonts().then(function () {
+      // Draw the app with its fonts
       setFontsReady(true);
     });
 
@@ -82,6 +87,8 @@ function Boot () {
   // Provide the selected theme to every route, inside the native frame;
   // the Stack itself stays transparent and the themed Scene draws the page
   const { ThemeProvider } = Lib.ThemeContext;
+
+  // Return the themed app
   return (
     <ThemeProvider profile={params.profile || params.theme || params.template} scheme={params.scheme} brand={params.brand} form={params.form} adaptive={params.adaptive} textScale={params.textScale} dir={params.dir}>
       <NativeFrame>
@@ -95,6 +102,8 @@ function Boot () {
 
 
 export default function RootLayout () {
+
+  // Return the container around the app
   return (
     <SafeAreaProvider>
       <LibProvider adapters={ADAPTERS}>
