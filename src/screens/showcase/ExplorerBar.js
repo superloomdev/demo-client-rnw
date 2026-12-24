@@ -31,25 +31,35 @@ export default function ExplorerBar (props) { // eslint-disable-line no-unused-v
   const profiles = Lib.Themes.profiles;
   const profile = profiles[ctx.profileName];
   const templates = Object.keys(profiles).map(function (name) {
+    // Return the item of this profile
     return { value: name, label: name };
   });
   const schemes = Object.keys(profile.schemes).map(function (name) {
+    // Return the item of this scheme
     return { value: name, label: name };
   });
   const brands = [{ value: '', label: 'none' }].concat(Object.keys(profile.brands || {}).map(function (name) {
+    // Return the item of this brand
     return { value: name, label: name };
   }));
   const forms = [{ value: '', label: 'auto' }].concat(Lib.Components.FORM_CLASSES.map(function (name) {
+    // Return the item of this form class
     return { value: name, label: name };
   }));
   const scales = TEXT_SCALES.map(function (value) {
+    // Return the item of this scale
     return { value: value, label: value };
   });
 
   // Apply one control's change: theme state first, the URL second
   const apply = function (param, setter) {
+
+    // Return the handler of one control
     return function (value) {
+      // Change the theme
       setter(value || null);
+
+      // Write the choice into the address when the host can
       if (Lib.Navigation.setParams) {
         Lib.Navigation.setParams({ [param === 'template' ? 'profile' : param]: value || null });
       }
@@ -99,8 +109,12 @@ export default function ExplorerBar (props) { // eslint-disable-line no-unused-v
       testID: 'explorer-adaptive', label: 'adaptive fixed', size: 'sm',
       checked: ctx.adaptive === 'fixed',
       onChange: function (checked) {
+
+        // Change the mode of the layout
         const value = checked ? 'fixed' : 'auto';
         ctx.updateAdaptive(value);
+
+        // Write the mode into the address when the host can
         if (Lib.Navigation.setParams) {
           Lib.Navigation.setParams({ adaptive: value === 'auto' ? null : value });
         }
@@ -110,8 +124,12 @@ export default function ExplorerBar (props) { // eslint-disable-line no-unused-v
       testID: 'explorer-dir', label: 'RTL', size: 'sm',
       checked: ctx.dir === 'rtl',
       onChange: function (checked) {
+
+        // Change the direction
         const value = checked ? 'rtl' : 'ltr';
         ctx.updateDir(value);
+
+        // Write the direction into the address when the host can
         if (Lib.Navigation.setParams) {
           Lib.Navigation.setParams({ dir: value === 'ltr' ? null : value });
         }

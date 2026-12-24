@@ -100,14 +100,22 @@ export default function loader (adapters) {
     },
     brands: BRAND_LAYERS
   };
+
+  // Add the brands of the demo to each profile
   for (const name of Object.keys(Lib.Themes.profiles)) {
+    // Copy the brands of the template
     const profile = Lib.Themes.profiles[name];
     const merged = Object.assign({}, profile.brands);
+
+    // Add each brand of the demo
     for (const key of Object.keys(BRAND_LAYERS)) {
       const templateBrand = merged[key];
+
+      // Add a brand that the template does not have
       if (templateBrand === undefined) {
         merged[key] = BRAND_LAYERS[key];
       } else if (JSON.stringify(templateBrand) !== JSON.stringify(BRAND_LAYERS[key])) {
+        // A brand of the same name must have the same values
         throw new TypeError('themes: demo brand "' + key + '" collides with profile "' + name + '" template brand');
       }
     }

@@ -34,19 +34,29 @@ export default function Autopilot (props) {
 
   // Poll the server; adopt a command only when it differs from the current one
   React.useEffect(function () {
+    // Hold the last command of the server
     let stopped = false;
     let current = null;
     const tick = function () {
+
+      // Ask the server for its command
       fetch(props.server + '/command').then(function (response) {
+        // Return the parsed answer
         return response.json();
       }).then(function (next) {
+        // Leave when the page is gone
         if (stopped) {
           return;
         }
+
+        // Count the answer and read the command
         setPolls(function (n) {
+          // Return the next count
           return n + 1;
         });
         const key = next ? JSON.stringify(next) : null;
+
+        // Take the command only when it changed
         if (key !== current) {
           current = key;
           setCommand(next);
@@ -57,7 +67,10 @@ export default function Autopilot (props) {
     };
     tick();
     const timer = setInterval(tick, props.pollMs || 1000);
+
+    // Return the cleanup of the poll
     return function () {
+      // Stop the poll
       stopped = true;
       clearInterval(timer);
     };
@@ -68,6 +81,7 @@ export default function Autopilot (props) {
   // cells, so polling never re-renders the walk (a full-catalog render can
   // outlast the poll interval)
   const walker = React.useMemo(function () {
+    // Return the walker of the command, or nothing without one
     return command ? React.createElement(Walker, { family: command.family || undefined, report: props.server + '/report' }) : null;
   }, [command, props.server]);
 

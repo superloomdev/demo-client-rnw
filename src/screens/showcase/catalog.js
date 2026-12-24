@@ -19,7 +19,10 @@ export function getFamilies (catalog) {
   // Collect each family in first-seen order
   const order = [];
   const byFamily = {};
+
+  // Put each entry into its family
   for (const entry of catalog) {
+    // Start a family at its first entry
     if (byFamily[entry.family] === undefined) {
       byFamily[entry.family] = [];
       order.push(entry.family);
@@ -29,6 +32,7 @@ export function getFamilies (catalog) {
 
   // Return one group per family
   return order.map(function (family) {
+    // Return the family with its components
     return { family: family, components: byFamily[family] };
   });
 
@@ -48,6 +52,8 @@ export function getRoster (catalog) {
 
   // Index the catalog entries by name
   const byName = {};
+
+  // Keep each entry under its name
   for (const entry of catalog) {
     byName[entry.name] = entry;
   }
@@ -55,11 +61,16 @@ export function getRoster (catalog) {
   // Group every row in roster order
   const order = [];
   const byFamily = {};
+
+  // Put each row into its family
   for (const row of roster.rows) {
+    // Start a family at its first row
     if (byFamily[row.family] === undefined) {
       byFamily[row.family] = [];
       order.push(row.family);
     }
+
+    // Add the row with its entry, when it is built
     const entry = byName[row.name] || null;
     byFamily[row.family].push({
       name: row.name,
@@ -71,11 +82,15 @@ export function getRoster (catalog) {
 
   // Return one group per family with its built and total counts
   return order.map(function (family) {
+    // Read the rows of the family
     const rows = byFamily[family];
+
+    // Return the family with its counts
     return {
       family: family,
       rows: rows,
       built: rows.filter(function (row) {
+        // Return true for a component that is built
         return row.status === 'built';
       }).length,
       total: rows.length
@@ -94,11 +109,14 @@ Sum the built and total counts over the roster groups.
 *********************************************************************/
 export function getTotals (groups) {
 
+  // Return both sums
   return {
     built: groups.reduce(function (sum, group) {
+      // Return the sum with this family
       return sum + group.built;
     }, 0),
     total: groups.reduce(function (sum, group) {
+      // Return the sum with this family
       return sum + group.total;
     }, 0)
   };
@@ -119,18 +137,28 @@ export function getHref (path, ctx) {
   // Always carry profile and scheme; carry the explorer's other parameters
   // only when they diverge from the defaults
   const query = ['profile=' + encodeURIComponent(ctx.profileName), 'scheme=' + encodeURIComponent(ctx.schemeName)];
+
+  // Add the brand when one is selected
   if (ctx.brandName) {
     query.push('brand=' + encodeURIComponent(ctx.brandName));
   }
+
+  // Add the form when one is selected
   if (ctx.form) {
     query.push('form=' + encodeURIComponent(ctx.form));
   }
+
+  // Add the fixed layout
   if (ctx.adaptive === 'fixed') {
     query.push('adaptive=fixed');
   }
+
+  // Add a text scale that is not the normal one
   if (ctx.textScale !== undefined && ctx.textScale !== null && ctx.textScale !== 1) {
     query.push('textScale=' + encodeURIComponent(ctx.textScale));
   }
+
+  // Add the direction from right to left
   if (ctx.dir === 'rtl') {
     query.push('dir=rtl');
   }

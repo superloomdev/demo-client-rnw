@@ -37,6 +37,7 @@ export default function ShowcaseIndex () {
         React.createElement(R.Text, { testID: 'showcase-progress', children: totals.built + ' of ' + totals.total + ' components built' }),
         React.createElement(R.ProgressBar, { label: 'Build progress', value: Math.round(totals.built / totals.total * 100) }),
         groups.map(function (group) {
+          // Return the link to the page of the family
           return React.createElement(R.HStack, { key: group.family, testID: 'family-link-' + group.family },
             React.createElement(Link, { href: getHref('/showcase/' + group.family, ctx) },
               React.createElement(R.Text, { children: group.family + ' ' + group.built + '/' + group.total })));
@@ -45,6 +46,7 @@ export default function ShowcaseIndex () {
         React.createElement(R.Section, { level: 2 },
           React.createElement(R.Heading, { children: 'Sample screens' }),
           SAMPLES.map(function (sample) {
+            // Return the link to the sample
             return React.createElement(Link, { key: sample.name, href: getHref('/samples/' + sample.name, ctx) },
               React.createElement(R.Text, { testID: 'sample-link-' + sample.name, children: sample.title }));
           })))));

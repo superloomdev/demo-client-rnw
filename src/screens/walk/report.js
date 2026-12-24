@@ -31,20 +31,27 @@ export function buildReport (input) {
   const named = input.ctx.built.tokens;
   const drawn = input.ctx.theme;
   const fonts = Object.keys(named).filter(function (key) {
+    // Keep only the font roles
     return key.indexOf('font.family.') === 0;
   }).sort().map(function (role) {
+    // Return the role with its named and its drawn font
     return { role: role, family: named[role], drawn: drawn[role], loaded: drawn[role] === named[role] };
   });
 
   // Init the token sample
   const tokens = {};
+
+  // Read each token of the sample
   for (const name of TOKEN_SAMPLE) {
     tokens[name] = drawn[name];
   }
 
   // Init the host widgets the theme draws natively (`anatomy.*_widget`)
   const widgets = {};
+
+  // Read each token of the theme
   for (const key of Object.keys(drawn)) {
+    // Keep a token that names a widget
     if (/^anatomy\..*_widget$/.test(key)) {
       widgets[key] = drawn[key];
     }
@@ -66,11 +73,13 @@ export function buildReport (input) {
     widgets: widgets,
     family: input.family || null,
     components: input.catalog.map(function (entry) {
+      // Return the name of the component
       return entry.name;
     }),
     expectedCells: input.catalog.reduce(function (sum, entry) {
       // The grids skip `cell: false` states, so the walk does too
       return sum + entry.sample.filter(function (state) {
+        // Keep only the states that a grid can hold
         return state.cell !== false;
       }).length;
     }, 0),

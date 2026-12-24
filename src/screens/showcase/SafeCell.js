@@ -15,6 +15,7 @@ Build the SafeCell component for one React instance.
 *********************************************************************/
 export default function createSafeCell (Lib) {
 
+  // Bind the injected React and the host elements
   const React = Lib.React;
   const { View, Text } = Lib.ReactNative;
 
@@ -23,16 +24,20 @@ export default function createSafeCell (Lib) {
   class Boundary extends React.Component {
 
     constructor (props) {
+
+      // Start with no error
       super(props);
       this.state = { error: null };
     }
 
     static getDerivedStateFromError (error) {
+
       // Return the error so the next render shows it
       return { error: error };
     }
 
     componentDidCatch (error) {
+
       // Report the error to the owner, once
       if (Lib.Utils.isFunction(this.props.onError)) {
         this.props.onError(String(error && error.message ? error.message : error));
@@ -40,10 +45,13 @@ export default function createSafeCell (Lib) {
     }
 
     render () {
+
       // Render the error text, or the child when there is none
       if (this.state.error) {
         return React.createElement(Text, { testID: 'cell-error' }, 'Error: ' + String(this.state.error.message || this.state.error));
       }
+
+      // Return the child while it has no error
       return this.props.children;
     }
 
@@ -62,19 +70,28 @@ export default function createSafeCell (Lib) {
   *********************************************************************/
   function SampleBody (props) {
 
+    // Build the component with the properties of the state
     let element = React.createElement(props.Component, props.state.props);
     const wrappers = Lib.Utils.isArray(props.state.wrappers) ? props.state.wrappers : [];
+
+    // Put each wrapper around it, the inner one first
     for (let i = wrappers.length - 1; i >= 0; i = i - 1) {
+      // Find the component of the wrapper
       const descriptor = wrappers[i];
       const factory = descriptor && Lib.Utils.isString(descriptor.component)
         ? props.Registry[descriptor.component]
         : undefined;
+
+      // Stop at an unknown wrapper
       if (factory === undefined) {
         throw new TypeError('sample wrapper "' + (descriptor && descriptor.component) + '" of ' + props.entry.name + ' / ' + props.state.label + ' is not in the registry');
       }
+
+      // Put the wrapper around the element
       element = React.createElement(factory, descriptor.props || {}, element);
     }
 
+    // Return the wrapped component
     return element;
 
   }

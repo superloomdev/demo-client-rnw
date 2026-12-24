@@ -25,12 +25,19 @@ export default function SignIn () {
 
   // Submit: a fixed inline-loading beat, then the toast
   const submit = function () {
+
+    // Show the errors of the form from now on
     setTouched(true);
+
+    // Stop at an email with no at sign
     if (email.indexOf('@') === -1) {
       return;
     }
+
+    // Show the loading state for a short time
     setPhase('loading');
     setTimeout(function () {
+      // Show the success message
       setPhase('done');
     }, 1200);
   };
@@ -46,9 +53,13 @@ export default function SignIn () {
               label: 'Email', placeholder: 'you@example.com', value: email,
               invalid: emailInvalid, invalidText: 'Enter an email with @',
               onChangeText: function (value) {
+
+                // Keep the email
                 setEmail(value);
               },
               onBlur: function () {
+
+                // Show the errors after the first visit of the field
                 setTouched(true);
               }
             }),
@@ -61,12 +72,16 @@ export default function SignIn () {
               React.createElement(R.PasswordInput, {
                 placeholder: 'Password', value: password, accessibilityLabel: 'Password',
                 onChangeText: function (value) {
+
+                  // Keep the password
                   setPassword(value);
                 }
               })),
             React.createElement(R.Checkbox, {
               label: 'Remember me', checked: remember,
               onChange: function (next) {
+
+                // Keep the choice
                 setRemember(next === true || next === 'checked');
               }
             }))),

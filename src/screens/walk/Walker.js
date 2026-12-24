@@ -69,12 +69,15 @@ function WalkerRun (props) {
   const { View, Text, ScrollView } = Lib.ReactNative;
   const ctx = Lib.ThemeContext.useThemeController();
   const SafeCell = React.useMemo(function () {
+    // Return the cell component of this container
     return createSafeCell(Lib);
   }, [Lib]);
 
   // Select the entries to walk
   const entries = React.useMemo(function () {
+    // Return the entries of the walk
     return Lib.Components.catalog.filter(function (entry) {
+      // Keep each entry, or those of one family
       return !props.family || entry.family === props.family;
     });
   }, [Lib, props.family]);
@@ -82,7 +85,9 @@ function WalkerRun (props) {
   // not the grids (its drawing escapes a cell by design) - the walker
   // measures the grids
   const expected = entries.reduce(function (sum, entry) {
+    // Return the sum with the states of this entry
     return sum + entry.sample.filter(function (state) {
+      // Keep only the states that a grid can hold
       return state.cell !== false;
     }).length;
   }, 0);
@@ -106,6 +111,7 @@ function WalkerRun (props) {
 
   // The stable cell handlers read the phase through a ref
   React.useEffect(function () {
+    // Keep the status for the handlers
     statusRef.current = status;
   }, [status]);
 
@@ -124,10 +130,12 @@ function WalkerRun (props) {
   // periods change nothing there
   React.useEffect(function () {
 
+    // Poll only while the walk measures
     if (status !== 'measuring' && status !== 'confirming') {
       return;
     }
 
+    // Send the report one time
     let timer = null;
     const send = function (unsettled) {
 
@@ -156,10 +164,12 @@ function WalkerRun (props) {
         .then(function (response) {
           // Read the body so the request completes rather than being abandoned
           return response.text().then(function () {
+            // Show the result of the request
             setStatus(response.ok ? 'sent' : 'send failed: ' + response.status);
           });
         })
         .catch(function (error) {
+          // Show why the request failed
           setStatus('send failed: ' + error.message);
         });
 
@@ -168,6 +178,7 @@ function WalkerRun (props) {
 
       // The status line refreshes only when the count moved
       setShown(function (previous) {
+        // Return the same state when the count did not move
         return previous.measured === count.current ? previous : { measured: count.current };
       });
 
@@ -175,16 +186,24 @@ function WalkerRun (props) {
       if (count.current >= expected && measuredAt.current === 0) {
         measuredAt.current = Date.now();
       }
+
+      // Start the confirmation, or send the report after it
       if (status === 'measuring') {
+        // Wait until each cell is measured and quiet
         if (count.current >= expected && Date.now() - lastLayoutAt.current >= SETTLE_MS) {
+          // Draw the marker again and confirm that nothing moves
           markerAt.current = 0;
           setCycle(function (c) {
+            // Return the next cycle
             return c + 1;
           });
           setStatus('confirming');
+
+          // The effect starts again with the new status
           return;
         }
       } else if (markerAt.current > 0 && Date.now() - Math.max(markerAt.current, lastLayoutAt.current) >= SETTLE_MS) {
+        // The page stayed quiet, so the report has no moving cell
         send([]);
         return;
       }
@@ -192,20 +211,29 @@ function WalkerRun (props) {
       // Never quiet: past the limit the report names every cell that moved
       // within the last few settle periods
       if (measuredAt.current > 0 && Date.now() - measuredAt.current >= (props.settleLimitMs || SETTLE_LIMIT_MS)) {
+        // Send the cells that moved a short time ago
         const now = Date.now();
         send(Object.values(moves.current).filter(function (move) {
+          // Keep a cell that moved in the last periods
           return now - move.at < 4 * SETTLE_MS;
         }).map(function (move) {
+          // Return the move without its time
           return { component: move.component, state: move.state, changes: move.changes, from: move.from, to: move.to };
         }));
+
+        // The walk is done
         return;
       }
 
+      // Look again after the interval
       timer = setTimeout(tick, POLL_MS);
 
     };
     timer = setTimeout(tick, POLL_MS);
+
+    // Return the cleanup of the timer
     return function () {
+      // Cancel the timer
       clearTimeout(timer);
     };
 
@@ -214,7 +242,11 @@ function WalkerRun (props) {
   // The grid's own width names the room a cell body gets: a component
   // whose width is capped by its host reports it, never the token's
   const onGridLayout = function (event) {
+
+    // Read the measured width of the grid
     const width = event.nativeEvent.layout.width;
+
+    // Keep the width only when it changed
     if (width > 0 && width !== gridWidth) {
       setGridWidth(width);
     }
@@ -225,14 +257,22 @@ function WalkerRun (props) {
   // skip the cells, so a cell's own correction pass is not queued behind
   // every sibling's re-render - a full-catalog walk is ~2000 of them
   const cellElements = React.useMemo(function () {
+    // Draw no cell before the grid has its width
     if (gridWidth <= 0) {
       return null;
     }
+
+    // Return the cells of the entry
     return entries.flatMap(function (entry) {
+      // Return the cells of its states
       return entry.sample.filter(function (state) {
+        // Keep only the states that a grid can hold
         return state.cell !== false;
       }).map(function (state) {
+        // Name the cell by its component and its state
         const key = entry.name + '/' + state.label;
+
+        // Return the cell of this state
         return React.createElement(SafeCell, {
           key: key,
           Component: ctx.Registry[entry.name],
@@ -244,6 +284,8 @@ function WalkerRun (props) {
           borderColor: ctx.theme['color.border_subtle_01'],
           room: gridWidth - CELL_CHROME,
           onLayout: function (event) {
+
+            // Keep the measured size of the cell
             const previous = cells.current[key];
             const width = event.nativeEvent.layout.width;
             const height = event.nativeEvent.layout.height;
@@ -254,9 +296,13 @@ function WalkerRun (props) {
               height: height,
               widget: entry.widget === undefined ? null : entry.widget
             };
+
+            // Count the first measure of the cell
             if (previous === undefined) {
               count.current = count.current + 1;
             }
+
+            // Record a cell that moved
             if (previous !== undefined && (previous.width !== width || previous.height !== height)) {
               const moved = moves.current[key];
               moves.current[key] = {
@@ -268,16 +314,23 @@ function WalkerRun (props) {
                 to: [width, height]
               };
             }
+
+            // Keep the time of the last change
             if (previous === undefined || previous.width !== width || previous.height !== height) {
               lastLayoutAt.current = Date.now();
+
+              // Measure again when a cell moves during the confirmation
               if (statusRef.current === 'confirming') {
                 setStatus(function (s) {
+                  // Return the measuring state, but keep a later one
                   return s === 'confirming' ? 'measuring' : s;
                 });
               }
             }
           },
           onError: function (message) {
+
+            // Record the error of the cell
             errors.current.push({ component: entry.name, state: state.label, message: message });
           }
         });
@@ -294,6 +347,8 @@ function WalkerRun (props) {
     React.createElement(View, {
       testID: 'walk-marker',
       onLayout: function () {
+
+        // Keep the time when the marker was drawn
         markerAt.current = Date.now();
       },
       style: { alignSelf: 'stretch', height: 1 + (cycle % 2) }

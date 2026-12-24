@@ -18,10 +18,15 @@ export default function Settings () {
   // The loading prelude
   const [ready, setReady] = React.useState(false);
   React.useEffect(function () {
+    // Show the page after a short loading time
     const timer = setTimeout(function () {
+      // End the loading state
       setReady(true);
     }, 600);
+
+    // Return the cleanup of the timer
     return function () {
+      // Cancel the timer
       clearTimeout(timer);
     };
   }, []);
@@ -35,15 +40,19 @@ export default function Settings () {
 
   // The explorer's choices as control items
   const profiles = Object.keys(Lib.Themes.profiles).map(function (name) {
+    // Return the item of this profile
     return { value: name, label: name };
   });
   const schemes = Object.keys(Lib.Themes.profiles[ctx.profileName].schemes).map(function (name) {
+    // Return the item of this scheme
     return { value: name, label: name };
   });
   const brands = Object.keys(Lib.Themes.profiles[ctx.profileName].brands || {}).map(function (name) {
+    // Return the item of this brand
     return { value: name, label: name };
   });
 
+  // Draw the skeleton while the page loads
   if (!ready) {
     return React.createElement(Scene, { testID: 'sample-settings' },
       React.createElement(Lib.ReactNative.ScrollView, { contentContainerStyle: { padding: 24, gap: 16 } },
@@ -59,36 +68,48 @@ export default function Settings () {
         React.createElement(R.Select, {
           label: 'Template', value: ctx.profileName, items: profiles,
           onChange: function (value) {
+
+            // Change the profile of the app
             ctx.updateProfile(value);
           }
         }),
         React.createElement(R.RadioButtonGroup, {
           legendText: 'Scheme', value: ctx.schemeName, items: schemes,
           onChange: function (value) {
+
+            // Change the scheme of the app
             ctx.updateScheme(value);
           }
         }),
         React.createElement(R.Dropdown, {
           label: 'Brand', items: brands, value: ctx.brandName || undefined, placeholder: 'none',
           onChange: function (value) {
+
+            // Change the brand, or clear it
             ctx.updateBrand(value || null);
           }
         }),
         React.createElement(R.Slider, {
           label: 'Text scale', min: 1, max: 2, step: 0.1, value: ctx.textScale,
           onChange: function (value) {
+
+            // Change the text scale
             ctx.updateTextScale(value);
           }
         }),
         React.createElement(R.Toggle, {
           label: 'Fixed layout', checked: ctx.adaptive === 'fixed',
           onChange: function (next) {
+
+            // Keep the layout fixed, or let it adapt
             ctx.updateAdaptive(next ? 'fixed' : 'auto');
           }
         }),
         React.createElement(R.Toggle, {
           label: 'Right-to-left', checked: ctx.dir === 'rtl',
           onChange: function (next) {
+
+            // Change the direction of the page
             ctx.updateDir(next ? 'rtl' : 'ltr');
           }
         })),
@@ -101,6 +122,8 @@ export default function Settings () {
         React.createElement(R.NumberInput, {
           label: 'Digest hour', min: 0, max: 23, value: digestHour,
           onChange: function (value) {
+
+            // Keep only a complete number
             if (typeof value === 'number') {
               setDigestHour(value);
             }
@@ -111,6 +134,8 @@ export default function Settings () {
         React.createElement(R.DangerButton, {
           children: 'Delete account',
           onPress: function () {
+
+            // Open the confirmation
             setConfirming(true);
           }
         })),
@@ -119,13 +144,19 @@ export default function Settings () {
         title: 'Delete account',
         alert: true,
         onClose: function () {
+
+          // Close the confirmation
           setConfirming(false);
         },
         actions: [
           { label: 'Cancel', onPress: function () {
+
+            // Close the confirmation
             setConfirming(false);
           } },
           { label: 'Delete', danger: true, onPress: function () {
+
+            // Close the confirmation: the sample deletes nothing
             setConfirming(false);
           } }
         ],

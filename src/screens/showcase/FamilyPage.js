@@ -24,11 +24,13 @@ export default function FamilyPage (props) {
   const ctx = Lib.ThemeContext.useThemeController();
   const R = ctx.Registry;
   const SafeCell = React.useMemo(function () {
+    // Return the cell component of this container
     return createSafeCell(Lib);
   }, [Lib]);
 
   // Select this family's roster group
   const group = getRoster(Lib.Components.catalog).find(function (g) {
+    // Return true for the family of the page
     return g.family === props.family;
   });
 
@@ -48,8 +50,10 @@ export default function FamilyPage (props) {
     },
     React.createElement(R.Heading, { testID: 'family-title', children: props.family + ' ' + group.built + '/' + group.total }),
     group.rows.filter(function (row) {
+      // Keep only the components that are built
       return row.entry !== null;
     }).map(function (row) {
+      // Return the title and the grid of the component
       return React.createElement(View, { key: row.name, style: { gap: 8 } },
         React.createElement(Text, { testID: 'component-title-' + row.name, style: { fontSize: 16, color: ctx.theme['color.text_primary'] } }, row.name + ' - ' + row.row.tier + ', ' + row.row.platform.support),
         React.createElement(EntryGrid, { Lib: Lib, ctx: ctx, entry: row.entry, SafeCell: SafeCell }));
@@ -73,6 +77,7 @@ measures before its room is fixed.
 *********************************************************************/
 function EntryGrid (props) {
 
+  // Bind the container and hold the width of the grid
   const Lib = props.Lib;
   const React = Lib.React;
   const { View } = Lib.ReactNative;
@@ -83,15 +88,21 @@ function EntryGrid (props) {
   return React.createElement(View, {
     testID: 'cell-grid',
     onLayout: function (event) {
+
+      // Read the measured width of the grid
       const width = event.nativeEvent.layout.width;
+
+      // Keep the width only when it changed
       if (width > 0 && width !== gridWidth) {
         setGridWidth(width);
       }
     },
     style: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 }
   }, gridWidth > 0 ? props.entry.sample.filter(function (state) {
+    // Keep only the states that a grid can hold
     return state.cell !== false;
   }).map(function (state) {
+    // Return the cell of this state
     return React.createElement(props.SafeCell, {
       key: state.label,
       Component: props.ctx.Registry[props.entry.name],

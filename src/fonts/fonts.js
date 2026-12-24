@@ -46,9 +46,13 @@ export default function loader (shared_libs) {
   // Font core and adapter are required
   Font = Lib.Font;
   FontAdapter = Lib.FontAdapter;
+
+  // Stop without the font core
   if (!Font) {
     throw new TypeError('fonts: Lib.Font is required (inject the helper-font instance).');
   }
+
+  // Stop without the font adapter
   if (!FontAdapter) {
     throw new TypeError('fonts: Lib.FontAdapter is required (inject a font loader adapter).');
   }
@@ -58,6 +62,8 @@ export default function loader (shared_libs) {
   const hostManifest = Lib.FontManifest || {};
   FONT_MANIFEST = Object.assign({}, hostManifest);
   const CustomKeys = Object.keys(CustomFonts);
+
+  // Add each font file of this folder
   for (let i = 0; i < CustomKeys.length; i++) {
     const key = CustomKeys[i];
     FONT_MANIFEST[key] = {
@@ -76,6 +82,8 @@ export default function loader (shared_libs) {
 
   // 'System' is always available; the rest are whatever the manifest registers
   const manifestResult = Font.getManifest();
+
+  // List the registered families
   if (manifestResult.success) {
     Fonts.families = ['System'].concat(Object.keys(manifestResult.manifest));
   }
@@ -116,6 +124,8 @@ const Fonts = { // Public font-manifest interface accessible by the host
 
     // Nothing to load asynchronously -> ready immediately
     const manifestResult = Font.getManifest();
+
+    // Report success when there is no font to load
     if (!manifestResult.success || Lib.Utils.isEmptyObject(manifestResult.manifest)) {
       return { success: true, error: null };
     }
@@ -179,6 +189,7 @@ const Fonts = { // Public font-manifest interface accessible by the host
 
     // Register the family in the font core if not already registered
     if (!Font.isRegistered(familyName)) {
+      // Register the family with its files
       const singleManifest = {};
       singleManifest[familyName] = FONT_MANIFEST[familyName];
       Font.registerFamilies(singleManifest);
@@ -188,6 +199,7 @@ const Fonts = { // Public font-manifest interface accessible by the host
     const singleManifest = {};
     singleManifest[familyName] = FONT_MANIFEST[familyName];
 
+    // Return the result of the adapter
     return FontAdapter.loadManifest(singleManifest);
 
   }

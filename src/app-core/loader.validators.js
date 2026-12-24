@@ -2,6 +2,8 @@
 // container is built. A missing or malformed adapter is a programmer error, so
 // it throws synchronously rather than returning an envelope.
 
+/* eslint-disable superloom/utils-primitives -- this file runs before Lib.Utils is built */
+
 
 // The adapter slots every host must supply. Icons are not a slot: glyphs are
 // theme tokens drawn by the component library through react-native-svg.
@@ -37,6 +39,7 @@ const Validators = {
 
     // Collect every slot that is missing or not a factory function
     const missing = REQUIRED_ADAPTERS.filter(function (slot) {
+      // Return true for a slot with no factory
       return typeof adapters[slot] !== 'function';
     });
 
@@ -47,6 +50,7 @@ const Validators = {
 
     // An optional slot, when present, is a factory function too
     const malformed = OPTIONAL_ADAPTERS.filter(function (slot) {
+      // Return true for a slot that is there and is not a factory
       return adapters[slot] !== undefined && typeof adapters[slot] !== 'function';
     });
 

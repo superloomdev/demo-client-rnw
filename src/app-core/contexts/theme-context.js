@@ -39,6 +39,7 @@ export default function loader (shared_libs) {
 
   // Validate what the provider reads
   for (const name of ['React', 'ThemerReact', 'Themes', 'Fonts', 'Font', 'Components', 'Config']) {
+    // Stop at the first part that is not there
     if (Lib[name] === undefined || Lib[name] === null) {
       throw new TypeError('theme-context: Lib.' + name + ' is required');
     }
@@ -83,6 +84,7 @@ const ThemeContext = {
     // selection (a deep link reaching a running app, a URL change) re-derives
     // the theme. The controller's setters still switch it in between.
     React.useEffect(function () {
+      // Take the selection of the new properties
       setProfileName(props.profile || Lib.Config.theme.DEFAULT_PROFILE);
       setSchemeName(props.scheme || null);
       setBrandName(props.brand || null);
@@ -95,18 +97,26 @@ const ThemeContext = {
     // Init the re-derive epoch an async font load bumps
     const [epoch, setEpoch] = React.useState(0);
     const rederive = React.useCallback(function () {
+      // Start a new derivation of the theme
       setEpoch(function (n) {
+        // Return the next epoch
         return n + 1;
       });
     }, []);
 
     // Resolve the profile and scheme; an unknown name is a programmer error
     const profile = profiles[profileName];
+
+    // Stop at an unknown profile
     if (profile === undefined) {
       throw new TypeError('theme-context: unknown profile "' + profileName + '"; one of ' + Object.keys(profiles).join(', '));
     }
+
+    // Read the scheme, or the first one of the profile
     const resolvedScheme = schemeName || Object.keys(profile.schemes)[0];
     const template = profile.schemes[resolvedScheme];
+
+    // Stop at an unknown scheme
     if (template === undefined) {
       throw new TypeError('theme-context: profile "' + profileName + '" has no scheme "' + resolvedScheme + '"');
     }
@@ -118,6 +128,7 @@ const ThemeContext = {
     // Resolve the form class: an explicit selection wins; otherwise the
     // window's width decides, re-resolved on every resize
     const windowWidth = (Lib.ReactNative.useWindowDimensions || function () {
+      // Return the current width of the window
       return { width: Lib.ReactNative.Dimensions.get('window').width };
     })().width;
     const resolvedForm = formName || Lib.Components.resolveForm(windowWidth);
@@ -133,6 +144,7 @@ const ThemeContext = {
     // each record also lands in the debug log at debug level
     const diagnosticsRef = React.useRef([]);
     const onDiagnostic = React.useCallback(function (record) {
+      // Keep the record and write it to the debug log
       diagnosticsRef.current = diagnosticsRef.current.concat([record]);
       Lib.Debug.debug('theme diagnostic: ' + JSON.stringify(record));
     }, []);
@@ -141,6 +153,7 @@ const ThemeContext = {
     // web document (react-native-web's locale reading follows it); a native
     // host re-reads I18nManager on restart, so the controller just exposes it
     React.useEffect(function () {
+      // Set the direction of the web page
       if (platform === 'web' && typeof document !== 'undefined' && document.documentElement) {
         document.documentElement.dir = dirName;
       }
@@ -150,16 +163,22 @@ const ThemeContext = {
     // drawn from the profile's own brand set (the template's plus the demo's)
     const polarity = template.polarity === 'dark' ? 'dark' : 'light';
     const layers = React.useMemo(function () {
+      // Read the selected brand of the profile
       const brand = brandName ? (profile.brands || {})[brandName] : null;
+
+      // Stop at an unknown brand
       if (brandName !== null && brandName !== undefined && brand === undefined) {
         throw new TypeError('theme-context: profile "' + profileName + '" has no brand "' + brandName + '"');
       }
+
+      // Return the layer of the polarity, or no layer
       return brand ? [brand[polarity] || brand] : [];
     }, [brandName, profileName, resolvedScheme, polarity, epoch]);
 
     // The engine options: the resolved form and platform pick the template's
     // variants; `adaptive: 'fixed'` ignores them entirely
     const options = React.useMemo(function () {
+      // Return the options of the engine
       return {
         variant: { form: resolvedForm, platform: platform },
         adaptive: adaptive
@@ -168,34 +187,44 @@ const ThemeContext = {
 
     // Stable setters for the controller
     const updateProfile = React.useCallback(function (name) {
+      // Take the profile with its first scheme
       setProfileName(name);
       setSchemeName(null);
     }, []);
     const updateScheme = React.useCallback(function (name) {
+      // Take the scheme
       setSchemeName(name);
     }, []);
     const updateBrand = React.useCallback(function (name) {
+      // Take the brand, or none
       setBrandName(name || null);
     }, []);
     const updateForm = React.useCallback(function (name) {
+      // Take the form, or the one of the window
       setFormName(name || null);
     }, []);
     const updateAdaptive = React.useCallback(function (name) {
+      // Take the mode, or the automatic one
       setAdaptive(name || 'auto');
     }, []);
     const updateTextScale = React.useCallback(function (value) {
+      // Take the scale as a number, or the one of the device
       setTextScaleName(value === null || value === undefined ? null : Number(value));
     }, []);
     const updateDir = React.useCallback(function (name) {
+      // Take the direction, or left to right
       setDirName(name || 'ltr');
     }, []);
 
     // Transform seam: build the component system from the derived theme
     const transform = React.useCallback(function (built) {
+      // Build the component system of the theme
       const result = buildSystem(Lib, built, rederive, Lib.Config.theme.DEFAULT_BREAKPOINT, {
         textScale: resolvedTextScale,
         onDiagnostic: onDiagnostic
       });
+
+      // Return what the consumers of the theme read
       return {
         Registry: result.Registry,
         theme: result.tokens,
@@ -282,6 +311,7 @@ function RootHost (props) {
   const ctx = Ext.useThemeController();
   const Host = ctx && ctx.Registry ? ctx.Registry.OverlayHost : undefined;
 
+  // Return the children, inside the overlay host when there is one
   return Host === undefined
     ? props.children
     : React.createElement(Host, null, props.children);

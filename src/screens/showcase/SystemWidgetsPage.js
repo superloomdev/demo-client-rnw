@@ -33,9 +33,12 @@ export default function SystemWidgetsPage (props) { // eslint-disable-line no-un
   // with the variants ignored. The engine caches the base, so this rebuild
   // is cheap.
   const drawnToggle = React.useMemo(function () {
+    // The web has no system widget to compare
     if (ctx.platform === 'web') {
       return null;
     }
+
+    // Build the theme of the profile with its variants ignored
     const profile = Lib.Themes.profiles[ctx.profileName];
     const template = profile.schemes[ctx.schemeName];
     const brand = ctx.brandName ? (profile.brands || {})[ctx.brandName] : null;
@@ -44,6 +47,8 @@ export default function SystemWidgetsPage (props) { // eslint-disable-line no-un
       adaptive: 'fixed'
     });
     const system = buildSystem(Lib, built, null, Lib.Config.theme.DEFAULT_BREAKPOINT, { textScale: ctx.textScale });
+
+    // Return the switch that the library draws
     return system.Registry.Toggle;
   }, [ctx.platform, ctx.profileName, ctx.schemeName, ctx.brandName, ctx.textScale]);
 

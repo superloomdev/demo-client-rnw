@@ -41,14 +41,19 @@ export function buildSystem (Lib, built, rederive, breakpoint, options) {
 
   // Resolve each font family role against the host's registered fonts
   const roles = Object.keys(tokens).filter(function (key) {
+    // Keep only the font roles
     return key.indexOf('font.family.') === 0;
   });
+
+  // Check each font role
   for (const role of roles) {
 
     // System, a family registered through the host manifest (native), or one
     // the host's adapter reports loaded by its own mechanism (web CSS) is
     // used as the theme names it
     const family = tokens[role];
+
+    // Keep a font that the host can draw
     if (family === 'System' || Lib.Font.isRegistered(family) || Lib.FontAdapter.isFamilyLoaded(family)) {
       continue;
     }
@@ -61,6 +66,7 @@ export function buildSystem (Lib, built, rederive, breakpoint, options) {
     if (!ATTEMPTED.has(family)) {
       ATTEMPTED.add(family);
       Lib.Fonts.loadFamily(family).then(function (result) {
+        // Build the theme again when the font is there
         if (result.success && Lib.Font.isRegistered(family) && Lib.Utils.isFunction(rederive)) {
           rederive();
         }
