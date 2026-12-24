@@ -19,16 +19,28 @@ From `src/_test/`:
 
 From `hosts/web/`:
 
-- `npm run build` - Vite web build; `npx vite preview --port 4173` serves it. Routes: `/` showcase index, `/showcase/<Family>`, `/walk[/<Family>]?report=<url>`; query `?profile=` (or `?theme=`) `default|carbon`, `&scheme=<s>`, `&brand=rounded|acme`
+- `npm run build` - Vite web build through the memory guard; `npx vite preview --port 4173` serves it. Routes: `/` showcase index, `/showcase/<Family>`, `/walk[/<Family>]?report=<url>`; query `?profile=` (or `?theme=`) `default|carbon`, `&scheme=<s>`, `&brand=rounded|acme`
 
 From `hosts/expo/`:
 
-- `npx expo export --platform web` - Metro web export (same routes and selection)
+- `npm run build` - Metro web export through the memory guard (same routes and selection)
 - Native walker by deep link: `nimbus://walk?theme=<t>&report=<url>`, one family `nimbus://walk/<Family>?theme=<t>`
 
 ### Native gate
 
 `.github/workflows/native-gate.yml` (`workflow_dispatch` and `milestone-*` tags) runs the web walker for reference numbers, then builds the Expo app in Release on an iOS simulator and an Android emulator, drives the walker with `scripts/native-walk.js` against `scripts/walk-server.js` (Android by deep link; iOS by server command, because iOS confirms a custom-scheme link opened from outside the app with a dialog no simulator command can tap: the iOS build sets `EXPO_PUBLIC_WALK_SERVER`, and `hosts/expo/app/_layout.js` then boots `src/screens/walk/Autopilot.js`, which polls `GET /command` and walks what it says), and asserts with `scripts/walk-assert.js` (zero render errors, every sample state measured, the layout settled: past `SETTLE_LIMIT_MS` after the last cell measured the walker posts its report with the cells still moving as `unsettled`, and a non-empty list fails, sans family drawn as named, every cell within one point of the web run's height and, of width, two points on iOS and four on Android). Artifacts: `web-walk`, `ios-walk`, `android-walk` (reports and per-family screenshots). On Android the driver switches error prompts off, closes system dialogs before each screenshot and requires the app's activity to hold focus (`scripts/device-focus.js` reads `dumpsys window`); a screenshot of any other window fails the walk, because a reviewer cannot read the app through a dialog. The Android Release build posts over plain HTTP to `10.0.2.2`, which is why `app.json` enables `usesCleartextTraffic` through `expo-build-properties`. Gate G6 (`scripts/check-workflow-paths.js`) checks that every `node <script>` a workflow step runs exists relative to that step's `working-directory`, so a path mistake fails in seconds rather than after a native build.
+
+### Memory guard
+
+`scripts/guard.js` and `scripts/guard-memory.js` are the memory guard. They are equal to the copies in the other Superloom repositories. Do not edit them here. Change the guard in `codebase-rnw-components`, which has its tests, and copy both files.
+
+- The `test`, `build` and `verify` scripts start the guard. A script with the suffix `:raw` holds the real command.
+- The guard prints the last 60 lines of a run. The full output of the last run is in `_test/test-results/last-run.log` at the repository root.
+- An exit code of 137 or 124 is a kill by the guard. A kill is not a test result.
+
+### Lint of the test folders
+
+`eslint.config.js` turns the rules `superloom/step-comments` and `superloom/utils-primitives` off for `e2e/` and `src/_test/`. Test files have no step comments and no `Lib.Utils`.
 
 Always delete `node_modules` and `package-lock.json` before testing. Consumer repos install from the GitHub Packages registry; stale installs mask breakage.
 
