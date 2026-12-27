@@ -25,6 +25,7 @@ From `hosts/expo/`:
 
 - `npm run build` - Metro web export through the memory guard (same routes and selection)
 - Native walker by deep link: `superloomdemo://walk?theme=<t>&report=<url>`, one family `superloomdemo://walk/<Family>?theme=<t>`
+- Tour build, for images of the app on a device: build with `EXPO_PUBLIC_TOUR_SERVER=http://localhost:8787`. The app is the app of each day, and `src/app-core/Tour.js` polls `GET /command` of that server for `{ href, records }`, writes the records into `Lib.Storage` and opens the page. `scripts/walk-server.js` is such a server (`POST /command`)
 
 ### Native gate
 
@@ -49,6 +50,7 @@ Always delete `node_modules` and `package-lock.json` before testing. Consumer re
 The app is a super app: `src/app-core/super-app.js` holds the shapes (Tasks, Notes, Components), the launcher lists them, and `Config.super_app.MODE` `lean` opens one shape directly. A new app is one entry there, one folder `src/app-<name>/` and one route in each host.
 
 - Tasks and Notes keep their data on the device through `Lib.Storage`, the Storage adapter of the host. Web: `@superloomdev/js-client-helper-kv-localstorage`. iOS and Android: `@superloomdev/js-rn-helper-kv-mmkv` over `react-native-mmkv`. The Node test host uses the web module over an engine in memory. Shared source imports neither module.
+- A host file with a platform sibling (`storage.js` beside `storage.native.js`) is imported with no extension: `import storageAdapter from '../adapters/storage'`. With `.js` in the import, Metro gives iOS and Android the web file. Gate G8 fails on the other form. Its one exception is the widgets adapter, which is not in a native build yet.
 - An app screen draws its controls from the component library only. A plain `View` is for layout. A behavior that the library does not have is a backlog entry, not a host widget.
 - `Lib.Navigation.navigate(href)` opens a page. `getHref(path, ctx)` of `src/app-core/href.js` adds the theme selection to the address.
 
