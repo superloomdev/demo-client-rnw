@@ -78,6 +78,30 @@ jobs:
       - name: G7 - No name starts with an underscore
         run: |
           node scripts/names-check.js
+      - name: G8 - A file with a platform sibling is imported with no extension
+        run: |
+          # Metro takes `x.native.js` in place of `x.js` only for an import with no
+          # extension. With `.js` in the import, iOS and Android get the web file
+          fail=0
+          for file in $(git ls-files | grep -E '\.(native|ios|android|web)\.jsx?$' || true); do
+            # The one exception: the native widgets adapter is not in a native build yet.
+            # With it, a sample opens the system action sheet over the native walk
+            if [ "$file" = "hosts/expo/adapters/widgets.native.js" ]; then
+              continue
+            fi
+            host=$(echo "$file" | cut -d/ -f1-2)
+            base=$(basename "$file" | sed -E 's/\.(native|ios|android|web)\.jsx?$//')
+            hits=$(git grep -nE "from '[^']*/${base}\.jsx?'" -- "$host" || true)
+            if [ -n "$hits" ]; then
+              echo "FAIL: $file has a platform sibling, and an import names the extension."
+              echo "$hits"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "PASS: each import of a file with a platform sibling has no extension"
 
   lint:
     name: Lint

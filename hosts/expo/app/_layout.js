@@ -10,7 +10,13 @@ import { LibProvider, useLib } from '../../../src/app-core/contexts/lib-context.
 import navigationAdapter from '../adapters/navigation.js';
 import fontsAdapter from '../adapters/fonts.js';
 import widgetsAdapter from '../adapters/widgets.js';
-import storageAdapter from '../adapters/storage.js';
+
+// The storage adapter has a `.native.js` file beside the `.js` file. Metro
+// takes the file of the platform only for an import with no extension: with
+// `.js` in the import, iOS and Android get the web file. The widgets adapter
+// above still has that form, so a native build has the web widgets: gate G8
+// names it as the one exception
+import storageAdapter from '../adapters/storage';
 import Autopilot from '../../../src/app-showcase-components/walk/Autopilot.js';
 import Tour from '../../../src/app-core/Tour.js';
 
@@ -47,6 +53,24 @@ function NativeFrame (props) {
   },
   React.createElement(StatusBar, { style: template && template.polarity === 'dark' ? 'light' : 'dark' }),
   props.children);
+
+}
+
+
+// The stack of the routes. iOS takes the style of the status bar from the
+// screen that is in front, not from the `StatusBar` element, so each screen
+// of the stack names the style of the selected scheme
+function ThemedStack () {
+
+  // Read the template of the selected scheme
+  const Lib = useLib();
+  const ctx = Lib.ThemeContext.useThemeController();
+  const template = Lib.Themes.profiles[ctx.profileName].schemes[ctx.schemeName];
+
+  // Return the stack: transparent, so that the themed Scene draws the page
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, statusBarStyle: template.polarity === 'dark' ? 'light' : 'dark' }} />
+  );
 
 }
 
@@ -100,7 +124,7 @@ function Boot () {
       <NativeFrame>
         {Lib.Navigation.NavigationHooks ? <Lib.Navigation.NavigationHooks /> : null}
         {TOUR_SERVER ? <Tour server={TOUR_SERVER} /> : null}
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
+        <ThemedStack />
       </NativeFrame>
     </ThemeProvider>
   );
