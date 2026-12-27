@@ -18,6 +18,12 @@ export const HIGHLIGHTS = Object.freeze([
 // The count of sample states that the page draws of each component
 export const STATES_SHOWN = 3;
 
+// The time the page holds its top after it opens, in milliseconds
+const HOLD_MS = 3000;
+
+// The events of a reader that end the hold
+const READER_EVENTS = Object.freeze(['wheel', 'pointerdown', 'touchstart', 'keydown']);
+
 
 /********************************************************************
 Highlights page.
@@ -36,6 +42,56 @@ export default function Highlights () {
   const SafeCell = React.useMemo(function () {
     // Return the cell component of this container
     return createSafeCell(Lib);
+  }, [Lib]);
+
+  // Hold the top of the page in a browser while the samples mount: an open
+  // menu of a sample takes the focus, and the browser scrolls the document
+  // to the focused item. A native screen does not scroll to the focus
+  React.useEffect(function () {
+
+    // Leave a host that has no document to scroll
+    if (Lib.ReactNative.Platform.OS !== 'web' || typeof document === 'undefined') {
+      return undefined;
+    }
+
+    // Go back to the top when a sample moved the document
+    const holdTop = function () {
+
+      // Scroll only a document that left its top
+      if (globalThis.scrollY > 0) {
+        globalThis.scrollTo(0, 0);
+      }
+
+    };
+
+    // End the hold: the reader moved, or the time is over
+    const release = function () {
+
+      // Stop the timer and the scroll listener
+      clearTimeout(timer);
+      globalThis.removeEventListener('scroll', holdTop);
+
+      // Stop each listener of the reader
+      READER_EVENTS.forEach(function (name) {
+        // Remove one listener
+        globalThis.removeEventListener(name, release);
+      });
+
+    };
+
+    // Start the hold and its timer
+    const timer = setTimeout(release, HOLD_MS);
+    globalThis.addEventListener('scroll', holdTop);
+
+    // Listen for the reader
+    READER_EVENTS.forEach(function (name) {
+      // Add one listener
+      globalThis.addEventListener(name, release, { passive: true });
+    });
+
+    // End the hold with the page
+    return release;
+
   }, [Lib]);
 
   // Take the catalog entry of each name, and leave a name that the library does not build

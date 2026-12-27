@@ -31,6 +31,13 @@ for (const selection of SELECTIONS) {
     await expect(page.locator('[data-cell="true"]')).toHaveCount(EXPECTED, { timeout: 20000 });
     await waitForSettled(page);
     await expect(page.getByTestId('cell-error')).toHaveCount(0);
+
+    // The page opens at its top: the open menu of a sample does not move it
+    await expect.poll(function () {
+      return page.evaluate(function () {
+        return window.scrollY;
+      });
+    }).toBe(0);
     expect(errors).toEqual([]);
   });
 }
