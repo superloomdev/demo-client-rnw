@@ -12,11 +12,16 @@ import fontsAdapter from '../adapters/fonts.js';
 import widgetsAdapter from '../adapters/widgets.js';
 import storageAdapter from '../adapters/storage.js';
 import Autopilot from '../../../src/app-showcase-components/walk/Autopilot.js';
+import Tour from '../../../src/app-core/Tour.js';
 
 // Build-time flag (Expo inlines EXPO_PUBLIC_* at bundle time): when the
 // native gate builds with EXPO_PUBLIC_WALK_SERVER set, the app boots into the
 // autopilot instead of the router and takes its walk commands from that server
 const WALK_SERVER = process.env.EXPO_PUBLIC_WALK_SERVER || null;
+
+// Build-time flag of a capture run: with EXPO_PUBLIC_TOUR_SERVER set, the
+// app is the app of each day, and it also opens each page that the server names
+const TOUR_SERVER = process.env.EXPO_PUBLIC_TOUR_SERVER || null;
 
 // Stable adapter set: LibProvider memoizes the container on this reference
 const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Widgets: widgetsAdapter, Storage: storageAdapter };
@@ -94,6 +99,7 @@ function Boot () {
     <ThemeProvider profile={params.profile || params.theme || params.template} scheme={params.scheme} brand={params.brand} form={params.form} adaptive={params.adaptive} textScale={params.textScale} dir={params.dir}>
       <NativeFrame>
         {Lib.Navigation.NavigationHooks ? <Lib.Navigation.NavigationHooks /> : null}
+        {TOUR_SERVER ? <Tour server={TOUR_SERVER} /> : null}
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
       </NativeFrame>
     </ThemeProvider>

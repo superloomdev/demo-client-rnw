@@ -18,6 +18,7 @@ import TasksScreen from '../app-tasks/TasksScreen.js';
 import NotesScreen from '../app-notes/NotesScreen.js';
 import NoteEditor from '../app-notes/NoteEditor.js';
 import { HIGHLIGHTS } from '../app-showcase-components/Highlights.js';
+import Tour from '../app-core/Tour.js';
 import navigationAdapter from './adapters/navigation.js';
 import fontsAdapter from './adapters/fonts.js';
 import storageAdapter from './adapters/storage.js';
@@ -280,6 +281,63 @@ describe('screens', function () {
     assert.deepEqual(HIGHLIGHTS.filter(function (name) {
       return !names.includes(name);
     }), []);
+  });
+
+});
+
+
+describe('tour', function () {
+
+  test('a new command writes its records and opens its page one time; the same command does nothing more', async function () {
+
+    // Stub the server: GET /command answers the current command
+    let command = null;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async function (url) {
+      assert.equal(url, 'http://stub/command');
+      return { ok: true, json: async function () {
+        return command;
+      } };
+    };
+    const wait = function (ms) {
+      return act(async function () {
+        await new Promise(function (done) {
+          setTimeout(done, ms);
+        });
+      });
+    };
+
+    const Lib = build();
+    let renderer;
+    try {
+      await act(async function () {
+        renderer = TestRenderer.create(React.createElement(LibCtx.Provider, { value: Lib },
+          React.createElement(Tour, { server: 'http://stub', pollMs: 20 })));
+      });
+
+      // No command: nothing opens
+      await wait(60);
+      assert.deepEqual(Lib.Navigation.visited, []);
+      assert.equal(renderer.toJSON(), null);
+
+      // One command: its record is on the device and its page is open, one time
+      command = { href: '/tasks?profile=carbon', records: { tasks: [{ id: 't1', title: 'From the tour', done: false, created_at: 1 }] } };
+      await wait(80);
+      assert.deepEqual(Lib.Navigation.visited, ['/tasks?profile=carbon']);
+      assert.deepEqual(tasksStore(Lib).list().map(function (task) {
+        return task.title;
+      }), ['From the tour']);
+
+      // A second command with no record opens its page
+      command = { href: '/notes' };
+      await wait(80);
+      assert.deepEqual(Lib.Navigation.visited, ['/tasks?profile=carbon', '/notes']);
+    } finally {
+      await act(async function () {
+        renderer.unmount();
+      });
+      globalThis.fetch = realFetch;
+    }
   });
 
 });
