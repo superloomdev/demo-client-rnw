@@ -221,3 +221,56 @@ test('the accessible controls of the launcher and of Tasks are the same under bo
   }).length).toBe(1);
   expect(trees.default).toEqual(trees.carbon);
 });
+
+
+for (const profile of PROFILES) {
+
+  test('layout at 375 / ' + profile + ': the card text clears the arrow, the buttons have the height of their field, the placeholder fits', async function ({ page }) {
+    await page.setViewportSize({ width: 375, height: 800 });
+
+    // Launcher: no line of a card runs under the arrow of the card
+    const errors = await openPage(page, '/?profile=' + profile);
+    await expect(page.locator('[data-testid^="launcher-card-"]')).toHaveCount(3);
+    const overlaps = await page.locator('[data-testid^="launcher-card-"]').evaluateAll(function (cards) {
+      return cards.map(function (card) {
+        const icons = card.querySelectorAll('svg');
+        const arrow = icons[icons.length - 1].getBoundingClientRect();
+        const range = document.createRange();
+        let right = 0;
+        const walker = document.createTreeWalker(card, window.NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          range.selectNodeContents(walker.currentNode);
+          for (const rect of range.getClientRects()) {
+            right = Math.max(right, rect.right);
+          }
+        }
+        return right > arrow.left;
+      });
+    });
+    expect(overlaps).toEqual([false, false, false]);
+
+    // Tasks and Notes: the button has the top and the height of the field beside it
+    for (const entry of [{ path: '/tasks', button: 'tasks-add' }, { path: '/notes', button: 'notes-new' }]) {
+      await openPage(page, entry.path + '?profile=' + profile);
+      await expect(page.getByTestId(entry.button)).toBeVisible({ timeout: 15000 });
+      const boxes = await page.getByTestId(entry.button).evaluate(function (button) {
+        const field = button.previousElementSibling.getBoundingClientRect();
+        const own = button.getBoundingClientRect();
+        return { top: own.top - field.top, height: own.height - field.height };
+      });
+      expect(boxes, entry.path).toEqual({ top: 0, height: 0 });
+    }
+
+    // Notes: the placeholder of the search field is not cut
+    const room = await page.getByTestId('notes-search').evaluate(function (input) {
+      const style = window.getComputedStyle(input);
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = style.font;
+      const text = context.measureText(input.getAttribute('placeholder')).width;
+      return input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - text;
+    });
+    expect(room >= 0).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+}

@@ -50,14 +50,14 @@ export default function NotesScreen () {
       React.createElement(View, { style: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 } },
         React.createElement(View, { style: { flex: 1 } },
           React.createElement(R.Search, {
-            testID: 'notes-search', label: 'Search', placeholder: 'Search the notes', value: query, onChangeText: setQuery,
+            testID: 'notes-search', label: 'Search', placeholder: 'Search', value: query, onChangeText: setQuery,
             onClear: function () {
 
               // Show each note again
               setQuery('');
             }
           })),
-        React.createElement(R.Button, { testID: 'notes-new', kind: 'primary', size: 'md', icon: 'add', onPress: open(NEW_NOTE), children: 'New note' })),
+        React.createElement(R.Button, { testID: 'notes-new', kind: 'primary', size: 'lg', icon: 'add', onPress: open(NEW_NOTE), children: 'New note' })),
       Lib.Utils.isEmptyArray(visible)
         ? React.createElement(R.Callout, {
           testID: 'notes-empty', kind: 'info', lowContrast: true,

@@ -66,7 +66,7 @@ export default function TasksScreen () {
       React.createElement(View, { style: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 } },
         React.createElement(View, { style: { flex: 1 } },
           React.createElement(R.TextInput, { testID: 'tasks-draft', accessibilityLabel: 'New task', placeholder: 'What do you need to do?', value: draft, onChangeText: setDraft })),
-        React.createElement(R.Button, { testID: 'tasks-add', kind: 'primary', size: 'md', disabled: Lib.Utils.isEmptyString(draft.trim()), onPress: add, children: 'Add' })),
+        React.createElement(R.Button, { testID: 'tasks-add', kind: 'primary', size: 'lg', disabled: Lib.Utils.isEmptyString(draft.trim()), onPress: add, children: 'Add' })),
       React.createElement(R.ContentSwitcher, {
         testID: 'tasks-filter',
         accessibilityLabel: 'Filter',

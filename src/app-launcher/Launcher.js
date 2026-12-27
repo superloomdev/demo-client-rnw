@@ -5,6 +5,9 @@ import { useLib } from '../app-core/contexts/lib-context.js';
 import Scene from '../app-core/Scene.js';
 import { getHref } from '../app-core/href.js';
 
+// The room that the text of a card leaves for the arrow of the card
+const ARROW_ROOM = 32;
+
 
 /********************************************************************
 Launcher screen.
@@ -44,7 +47,7 @@ export default function Launcher () {
             Lib.Navigation.navigate(getHref(shape.route, ctx));
           }
         },
-        React.createElement(View, { style: { flexDirection: 'row', alignItems: 'center', gap: 16 } },
+        React.createElement(View, { style: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingEnd: ARROW_ROOM } },
           React.createElement(R.Icon, { name: shape.icon, size: 24 }),
           React.createElement(View, { style: { flex: 1, gap: 4 } },
             React.createElement(R.Section, { level: 5 },
