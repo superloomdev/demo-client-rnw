@@ -4,7 +4,7 @@
 // submit that shows InlineLoading before a ToastNotification through the
 // scene's own OverlayHost.
 import { useLib } from '../../app-core/contexts/lib-context.js';
-import Scene from '../Scene.js';
+import Scene from '../../app-core/Scene.js';
 
 
 export default function SignIn () {

@@ -9,7 +9,7 @@ import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import utils from '@superloomdev/js-helper-utils';
 
-import createSafeCell from '../screens/showcase/SafeCell.js';
+import createSafeCell from '../app-showcase-components/SafeCell.js';
 
 const Lib = {
   React: React,

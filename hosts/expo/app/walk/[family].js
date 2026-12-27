@@ -1,7 +1,7 @@
 // Info: /walk/<Family> - the walker over one family, for per-family
-// simulator screenshots: nimbus://walk/<Family>?theme=<t>.
+// simulator screenshots: superloomdemo://walk/<Family>?theme=<t>.
 import { useLocalSearchParams } from 'expo-router';
-import Walker from '../../../../src/screens/walk/Walker.js';
+import Walker from '../../../../src/app-showcase-components/walk/Walker.js';
 
 
 export default function WalkFamilyRoute () {

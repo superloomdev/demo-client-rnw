@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Nimbus",
-    "slug": "nimbus-rnw-demo",
-    "scheme": "nimbus",
+    "name": "Superloom Demo",
+    "slug": "superloom-demo-client",
+    "scheme": "superloomdemo",
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.nimbusrnwdemo"
+      "bundleIdentifier": "dev.superloom.democlient"
     },
     "android": {
-      "package": "com.anonymous.nimbusrnwdemo"
+      "package": "dev.superloom.democlient"
     },
     "web": {
       "bundler": "metro",

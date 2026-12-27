@@ -1,10 +1,11 @@
-// Info: ExplorerBar: the theme explorer's control strip, drawn at the top of
-// every scene from the library's own components. One Dropdown per theme
-// parameter (template, scheme, brand, form class, text scale) and one Toggle
-// per boolean (adaptive auto/fixed, direction ltr/rtl). Changing a control
+// Info: ThemeBar: the theme control strip, drawn at the top of a scene from
+// the library's own components. One Dropdown per theme parameter (template,
+// scheme, brand, form class, text scale) and one Toggle per boolean (adaptive
+// auto/fixed, direction ltr/rtl). An app passes `compact` and gets the first
+// three: template, scheme and brand. Changing a control
 // updates the theme controller's state and merges the value into the URL, so
 // every combination stays addressable.
-import { useLib } from '../../app-core/contexts/lib-context.js';
+import { useLib } from './contexts/lib-context.js';
 
 
 // The selectable text scales; the host's own scale applies at 'host'
@@ -12,13 +13,14 @@ const TEXT_SCALES = ['1', '1.3', '2'];
 
 
 /********************************************************************
-ExplorerBar - the explorer's control strip.
+ThemeBar - the theme control strip.
 
-@param {Object} props - React props (none used)
+@param {Object}  props           - React props
+@param {Boolean} [props.compact] - Draw template, scheme and brand only
 
 @return {Object} - React element
 *********************************************************************/
-export default function ExplorerBar (props) { // eslint-disable-line no-unused-vars
+export default function ThemeBar (props) {
 
   // Init the container and the theme controller
   const Lib = useLib();
@@ -78,23 +80,33 @@ export default function ExplorerBar (props) { // eslint-disable-line no-unused-v
     backgroundColor: ctx.theme['color.layer_01']
   };
 
-  // Render the strip: one control per explorer parameter
-  return React.createElement(View, { testID: 'explorer', style: rowStyle },
+  // Build the three controls that each app has: template, scheme, brand
+  const selection = [
     React.createElement(Registry.Dropdown, {
-      testID: 'explorer-template', label: 'template', size: 'sm',
+      key: 'template', testID: 'explorer-template', label: 'template', size: 'sm',
       items: templates, value: ctx.profileName,
       onChange: apply('template', ctx.updateProfile)
     }),
     React.createElement(Registry.Dropdown, {
-      testID: 'explorer-scheme', label: 'scheme', size: 'sm',
+      key: 'scheme', testID: 'explorer-scheme', label: 'scheme', size: 'sm',
       items: schemes, value: ctx.schemeName,
       onChange: apply('scheme', ctx.updateScheme)
     }),
     React.createElement(Registry.Dropdown, {
-      testID: 'explorer-brand', label: 'brand', size: 'sm',
+      key: 'brand', testID: 'explorer-brand', label: 'brand', size: 'sm',
       items: brands, value: ctx.brandName || '',
       onChange: apply('brand', ctx.updateBrand)
-    }),
+    })
+  ];
+
+  // Render the strip of an app: template, scheme and brand
+  if (props.compact === true) {
+    return React.createElement(View, { testID: 'explorer', style: rowStyle }, selection);
+  }
+
+  // Render the strip: one control per explorer parameter
+  return React.createElement(View, { testID: 'explorer', style: rowStyle },
+    selection[0], selection[1], selection[2],
     React.createElement(Registry.Dropdown, {
       testID: 'explorer-form', label: 'form', size: 'sm',
       items: forms, value: ctx.form || '',

@@ -28,7 +28,7 @@ const TOTAL = roster.rows.length;
 
 
 test('the index reports the exact build progress', async function ({ page }) {
-  const errors = await openPage(page, '/');
+  const errors = await openPage(page, '/showcase');
   await expect(page.getByTestId('showcase-progress')).toContainText(BUILT + ' of ' + TOTAL);
   expect(BUILT).toBe(215);
   expect(TOTAL).toBe(215);

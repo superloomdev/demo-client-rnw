@@ -2,13 +2,13 @@
 // (or one family's) under the current theme, each in an error boundary,
 // measures each cell with onLayout, and once every cell has reported sends
 // one JSON report to `report` (a URL) by POST. The native gate reaches it by
-// deep link (nimbus://walk?theme=<t>&report=<url>) and screenshots it per
-// family (nimbus://walk/<Family>?theme=<t>). On web the report is also left
+// deep link (superloomdemo://walk?theme=<t>&report=<url>) and screenshots it per
+// family (superloomdemo://walk/<Family>?theme=<t>). On web the report is also left
 // on `globalThis.walkReport` for the e2e tests.
 import { useLib } from '../../app-core/contexts/lib-context.js';
-import Scene from '../Scene.js';
-import createSafeCell from '../showcase/SafeCell.js';
-import { CELL_CHROME } from '../showcase/cell-chrome.js';
+import Scene from '../../app-core/Scene.js';
+import createSafeCell from '../SafeCell.js';
+import { CELL_CHROME } from '../cell-chrome.js';
 import { buildReport } from './report.js';
 
 

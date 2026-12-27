@@ -4,7 +4,7 @@
 // ProgressBar and an overflow Menu, a title press opens the record's
 // Modal, and ButtonSet pages the list since Pagination is not built yet.
 import { useLib } from '../../app-core/contexts/lib-context.js';
-import Scene from '../Scene.js';
+import Scene from '../../app-core/Scene.js';
 
 
 // Twelve fixed records the screen filters and pages

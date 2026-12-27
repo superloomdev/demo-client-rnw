@@ -4,7 +4,7 @@ export default {
 
   // ========================= APP IDENTITY ========================= //
 
-  APP_NAME: 'Nimbus',
+  APP_NAME: 'Superloom Demo',
   ENVIRONMENT: 'development',
 
 
@@ -15,6 +15,25 @@ export default {
   theme: {
     DEFAULT_PROFILE: 'default',
     DEFAULT_BREAKPOINT: 'md'
+  },
+
+
+  // ========================= SUPER APP ========================= //
+
+  // The shapes this build can host. MODE 'super' opens the launcher, and
+  // 'lean' opens APP_SHAPE directly
+  super_app: {
+    MODE: 'super',
+    AVAILABLE_SHAPES: ['tasks', 'notes', 'showcase'],
+    APP_SHAPE: 'tasks'
+  },
+
+
+  // ========================= STORAGE ========================= //
+
+  // The namespace of the keys that the apps write on the device
+  storage: {
+    NAMESPACE: 'superloom-demo'
   },
 
 
@@ -34,7 +53,7 @@ export default {
     LOG_FORMAT: 'text',
     INCLUDE_STACK_TRACE: false,
     INCLUDE_MEMORY_USAGE: false,
-    APP_NAME: 'Nimbus',
+    APP_NAME: 'Superloom Demo',
     ENVIRONMENT: 'development'
   }
 

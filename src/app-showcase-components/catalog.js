@@ -6,6 +6,10 @@
 // and the test host's resolve hook answers the attribute Node's ESM wants
 import roster from '@superloomdev/rnw-components/data/roster.json';
 
+// The address of a page with the theme selection: the core owns it, and the
+// showcase gives it to its pages and tests under the same name
+export { getHref } from '../app-core/href.js';
+
 
 /********************************************************************
 Group catalog entries by family, keeping catalog (roster build) order.
@@ -120,50 +124,5 @@ export function getTotals (groups) {
       return sum + group.total;
     }, 0)
   };
-
-}
-
-
-/********************************************************************
-Append the current theme selection to an app path.
-
-@param {String} path - e.g. '/showcase/Icon'
-@param {Object} ctx  - Theme controller (profileName, schemeName, brandName)
-
-@return {String} - path?profile=..&scheme=..[&brand=..]
-*********************************************************************/
-export function getHref (path, ctx) {
-
-  // Always carry profile and scheme; carry the explorer's other parameters
-  // only when they diverge from the defaults
-  const query = ['profile=' + encodeURIComponent(ctx.profileName), 'scheme=' + encodeURIComponent(ctx.schemeName)];
-
-  // Add the brand when one is selected
-  if (ctx.brandName) {
-    query.push('brand=' + encodeURIComponent(ctx.brandName));
-  }
-
-  // Add the form when one is selected
-  if (ctx.form) {
-    query.push('form=' + encodeURIComponent(ctx.form));
-  }
-
-  // Add the fixed layout
-  if (ctx.adaptive === 'fixed') {
-    query.push('adaptive=fixed');
-  }
-
-  // Add a text scale that is not the normal one
-  if (ctx.textScale !== undefined && ctx.textScale !== null && ctx.textScale !== 1) {
-    query.push('textScale=' + encodeURIComponent(ctx.textScale));
-  }
-
-  // Add the direction from right to left
-  if (ctx.dir === 'rtl') {
-    query.push('dir=rtl');
-  }
-
-  // Return the path with its query
-  return path + '?' + query.join('&');
 
 }

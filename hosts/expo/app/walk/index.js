@@ -1,7 +1,7 @@
 // Info: /walk - the walker over every family. Reached on native by deep link
-// nimbus://walk?theme=<t>&report=<url>.
+// superloomdemo://walk?theme=<t>&report=<url>.
 import { useLocalSearchParams } from 'expo-router';
-import Walker from '../../../../src/screens/walk/Walker.js';
+import Walker from '../../../../src/app-showcase-components/walk/Walker.js';
 
 
 export default function WalkRoute () {

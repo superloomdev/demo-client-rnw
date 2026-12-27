@@ -7,7 +7,8 @@
 
 // The adapter slots every host must supply. Icons are not a slot: glyphs are
 // theme tokens drawn by the component library through react-native-svg.
-const REQUIRED_ADAPTERS = ['Navigation', 'Fonts'];
+// `Storage` answers the key-value store of the device for the data of the apps.
+const REQUIRED_ADAPTERS = ['Navigation', 'Fonts', 'Storage'];
 
 // The slots a host may supply: `Widgets` answers the OS widgets the
 // component library seats (a native date picker, a file picker)

@@ -25,6 +25,18 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
     router.setParams(updates);
   }
 
+  // Open an app page
+  function navigate (href) {
+
+    // Leave when the router is not there yet
+    if (router === null) {
+      return;
+    }
+
+    // Pass the address to the router
+    router.push(href);
+  }
+
   // Mounted once under the layout so the router reaches this closure
   function NavigationHooks () {
 
@@ -40,6 +52,7 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
     Link: Link,
     Redirect: Redirect,
     setParams: setParams,
+    navigate: navigate,
     NavigationHooks: NavigationHooks
   };
 

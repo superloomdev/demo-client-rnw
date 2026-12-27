@@ -1,6 +1,6 @@
 // Info: /showcase/<Family> - one family's page from shared source.
 import { useLocalSearchParams } from 'expo-router';
-import FamilyPage from '../../../../src/screens/showcase/FamilyPage.js';
+import FamilyPage from '../../../../src/app-showcase-components/FamilyPage.js';
 
 
 export default function FamilyRoute () {

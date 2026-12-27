@@ -9,7 +9,7 @@ import { FAMILIES, PROFILES, openPage, waitForFamily } from './helpers/showcase.
 for (const profile of PROFILES) {
 
   test('index / ' + profile + ': selection, every family, zero errors', async function ({ page }) {
-    const errors = await openPage(page, '/?profile=' + profile);
+    const errors = await openPage(page, '/showcase?profile=' + profile);
     await expect(page.getByTestId('showcase-selection')).toContainText(profile + ' / ');
     for (const family of FAMILIES) {
       await expect(page.getByTestId('family-link-' + family)).toBeVisible();

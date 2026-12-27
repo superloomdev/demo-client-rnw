@@ -4,7 +4,7 @@
 // prelude shows the loading state, and the danger-zone delete goes
 // through the built Modal.
 import { useLib } from '../../app-core/contexts/lib-context.js';
-import Scene from '../Scene.js';
+import Scene from '../../app-core/Scene.js';
 
 
 export default function Settings () {

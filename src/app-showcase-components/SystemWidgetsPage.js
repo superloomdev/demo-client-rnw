@@ -5,9 +5,9 @@
 // through the host's adapter; this page renders it beside the theme-drawn
 // switch, built through a second system with `adaptive: 'fixed'` so its
 // platform variant is ignored.
-import { useLib } from '../../app-core/contexts/lib-context.js';
-import Scene from '../Scene.js';
-import { buildSystem } from '../../themes/build-system.js';
+import { useLib } from '../app-core/contexts/lib-context.js';
+import Scene from '../app-core/Scene.js';
+import { buildSystem } from '../themes/build-system.js';
 
 
 /********************************************************************

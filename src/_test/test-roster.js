@@ -9,15 +9,16 @@ import TestRenderer, { act } from 'react-test-renderer';
 
 import appLoader from '../app-core/loader.js';
 import { LibProvider } from '../app-core/contexts/lib-context.js';
-import { getRoster, getTotals } from '../screens/showcase/catalog.js';
-import FamilyPage from '../screens/showcase/FamilyPage.js';
-import SignIn from '../screens/samples/SignIn.js';
-import Settings from '../screens/samples/Settings.js';
-import Records from '../screens/samples/Records.js';
+import { getRoster, getTotals } from '../app-showcase-components/catalog.js';
+import FamilyPage from '../app-showcase-components/FamilyPage.js';
+import SignIn from '../app-showcase-components/samples/SignIn.js';
+import Settings from '../app-showcase-components/samples/Settings.js';
+import Records from '../app-showcase-components/samples/Records.js';
 import navigationAdapter from './adapters/navigation.js';
 import fontsAdapter from './adapters/fonts.js';
+import storageAdapter from './adapters/storage.js';
 
-const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter };
+const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter };
 const { Lib } = appLoader(ADAPTERS);
 
 

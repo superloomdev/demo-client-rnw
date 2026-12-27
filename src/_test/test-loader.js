@@ -13,13 +13,13 @@ import TestRenderer, { act } from 'react-test-renderer';
 import appLoader from '../app-core/loader.js';
 import { LibProvider } from '../app-core/contexts/lib-context.js';
 import { buildSystem, THEME_PLATFORM } from '../themes/build-system.js';
-import ShowcaseIndex from '../screens/showcase/ShowcaseIndex.js';
-import FamilyPage from '../screens/showcase/FamilyPage.js';
-import { getFamilies, getHref, getRoster, getTotals } from '../screens/showcase/catalog.js';
-import { CELL_CHROME } from '../screens/showcase/cell-chrome.js';
-import { buildReport } from '../screens/walk/report.js';
-import Walker, { POLL_MS, SETTLE_MS } from '../screens/walk/Walker.js';
-import Autopilot from '../screens/walk/Autopilot.js';
+import ShowcaseIndex from '../app-showcase-components/ShowcaseIndex.js';
+import FamilyPage from '../app-showcase-components/FamilyPage.js';
+import { getFamilies, getHref, getRoster, getTotals } from '../app-showcase-components/catalog.js';
+import { CELL_CHROME } from '../app-showcase-components/cell-chrome.js';
+import { buildReport } from '../app-showcase-components/walk/report.js';
+import Walker, { POLL_MS, SETTLE_MS } from '../app-showcase-components/walk/Walker.js';
+import Autopilot from '../app-showcase-components/walk/Autopilot.js';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,9 +27,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import navigationAdapter from './adapters/navigation.js';
 import fontsAdapter from './adapters/fonts.js';
+import storageAdapter from './adapters/storage.js';
 import { isAppFocused } from '../../scripts/device-focus.js';
 
-const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter };
+const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter };
 const { Lib } = appLoader(ADAPTERS);
 
 
@@ -72,7 +73,7 @@ describe('loader', function () {
   test('a missing adapter slot throws, naming every gap', function () {
     assert.throws(function () {
       appLoader({});
-    }, /missing or invalid adapter slots: Navigation, Fonts/);
+    }, /missing or invalid adapter slots: Navigation, Fonts, Storage/);
   });
 
   test('the optional Widgets slot reaches Lib, and a malformed one throws', function () {
@@ -80,13 +81,13 @@ describe('loader', function () {
       return Promise.resolve(null);
     }
 
-    const hosted = appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter, Widgets: function () {
+    const hosted = appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter, Widgets: function () {
       return { FilePicker: stubPicker };
     } }).Lib;
     assert.equal(hosted.Widgets.FilePicker, stubPicker);
-    assert.deepEqual(appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter }).Lib.Widgets, {});
+    assert.deepEqual(appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter }).Lib.Widgets, {});
     assert.throws(function () {
-      appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter, Widgets: {} });
+      appLoader({ Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter, Widgets: {} });
     }, /invalid optional adapter slots: Widgets/);
   });
 
@@ -891,7 +892,7 @@ describe('walker report', function () {
 
 describe('native-walk: the app holds focus before an Android screenshot', function () {
 
-  const APP = 'com.anonymous.nimbusrnwdemo';
+  const APP = 'dev.superloom.democlient';
   const dump = function (focus) {
     return 'WINDOW MANAGER WINDOWS (dumpsys window windows)\n  mFocusedApp=ActivityRecord{1 u0 ' + APP + '/.MainActivity t9}\n  mCurrentFocus=' + focus + '\n';
   };

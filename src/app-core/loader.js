@@ -23,6 +23,7 @@ import static_config from './config.js';
 import { BRAND_LAYERS } from '../themes/brand-layers.js';
 import fonts from '../fonts/fonts.js';
 import themeContext from './contexts/theme-context.js';
+import superApp from './super-app.js';
 
 
 /////////////////////////// Module-Loader START ////////////////////////////////
@@ -34,6 +35,7 @@ adapter set. Called once per provider mount; the provider memoizes.
 @param {Object} adapters            - Host-supplied adapter factories
 @param {Object} adapters.Navigation - (Lib, config) => { Link, Redirect }
 @param {Object} adapters.Fonts      - (Lib, config) => { adapter, manifest }
+@param {Object} adapters.Storage    - (Lib, config) => the key-value store of the device
 @param {Object} [adapters.Widgets]  - (Lib, config) => { ActionSheet, DatePicker, FilePicker }:
                                       the OS widgets the host carries
 
@@ -50,6 +52,8 @@ export default function loader (adapters) {
   const Config = {
     ...static_config,
     theme: { ...static_config.theme },
+    super_app: { ...static_config.super_app },
+    storage: { ...static_config.storage },
     locale: { ...static_config.locale },
     debug: { ...static_config.debug }
   };
@@ -85,6 +89,12 @@ export default function loader (adapters) {
 
   // Navigation surface from the host
   Lib.Navigation = adapters.Navigation(Lib, {});
+
+  // The key-value store of the device, for the data of the apps
+  Lib.Storage = adapters.Storage(Lib, Config.storage);
+
+  // The shapes that this build can host, and the switch of the entry
+  Lib.SuperApp = superApp(Lib, Config);
 
   // The OS widgets the host carries, if any, for the component library
   Lib.Widgets = adapters.Widgets === undefined ? {} : adapters.Widgets(Lib, {});

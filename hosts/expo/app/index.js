@@ -1,4 +1,4 @@
-// Info: Index route - the showcase index from shared source.
-import ShowcaseIndex from '../../../src/screens/showcase/ShowcaseIndex.js';
+// Info: Index route - the launcher from shared source.
+import Launcher from '../../../src/app-launcher/Launcher.js';
 
-export default ShowcaseIndex;
+export default Launcher;

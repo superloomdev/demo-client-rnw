@@ -3,8 +3,8 @@
 // walks once per family and takes a screenshot. The walk server must already
 // be running and writing to `--out`. Two ways to steer the app:
 //
-//   --mode link (default)  deep links: nimbus://walk?theme=..&report=.. from a
-//                          stopped app (cold), then nimbus://walk/<Family>
+//   --mode link (default)  deep links: superloomdemo://walk?theme=..&report=.. from a
+//                          stopped app (cold), then superloomdemo://walk/<Family>
 //                          into the running app (warm). Android.
 //   --mode command         the app was built with EXPO_PUBLIC_WALK_SERVER and
 //                          polls the server's /command; this driver launches
@@ -16,7 +16,7 @@
 //          [--mode link|command] [--report-host localhost|10.0.2.2]
 //          [--port 8787] [--themes default,carbon] [--timeout 180]
 //          [--schemes light,dark]
-//          [--app-id com.anonymous.nimbusrnwdemo]
+//          [--app-id dev.superloom.democlient]
 
 /* eslint-disable superloom/utils-primitives -- a script of the repository has no Lib.Utils in scope */
 
@@ -45,7 +45,7 @@ const HOST = arg('--report-host', PLATFORM === 'android' ? '10.0.2.2' : 'localho
 const THEMES = arg('--themes', 'default,carbon').split(',');
 const CASES = walkCases(THEMES, arg('--schemes', 'light,dark').split(','));
 const TIMEOUT_S = Number(arg('--timeout', '180'));
-const APP_ID = arg('--app-id', 'com.anonymous.nimbusrnwdemo');
+const APP_ID = arg('--app-id', 'dev.superloom.democlient');
 const MODE = arg('--mode', 'link');
 
 if (MODE !== 'link' && MODE !== 'command') {
@@ -78,7 +78,7 @@ for (const family of NATIVE_SCENE_FAMILIES) {
 /********************************************************************
 Open a deep link on the booted device.
 
-@param {String} url - nimbus:// link
+@param {String} url - superloomdemo:// link
 
 @return {undefined}
 *********************************************************************/
@@ -188,8 +188,8 @@ async function startWalk (theme, family, scheme) {
   const reportUrl = 'http://' + HOST + ':' + PORT + '/report';
   const query = '?theme=' + encodeURIComponent(theme) + '&scheme=' + encodeURIComponent(scheme);
   openLink(family
-    ? 'nimbus://walk/' + family + query
-    : 'nimbus://walk' + query + '&report=' + encodeURIComponent(reportUrl));
+    ? 'superloomdemo://walk/' + family + query
+    : 'superloomdemo://walk' + query + '&report=' + encodeURIComponent(reportUrl));
 
 }
 

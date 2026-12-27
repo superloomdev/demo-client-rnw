@@ -10,12 +10,13 @@ import TestRenderer, { act } from 'react-test-renderer';
 
 import appLoader from '../app-core/loader.js';
 import { LibProvider } from '../app-core/contexts/lib-context.js';
-import Scene from '../screens/Scene.js';
-import Autopilot from '../screens/walk/Autopilot.js';
+import Scene from '../app-core/Scene.js';
+import Autopilot from '../app-showcase-components/walk/Autopilot.js';
 import navigationAdapter from './adapters/navigation.js';
 import fontsAdapter from './adapters/fonts.js';
+import storageAdapter from './adapters/storage.js';
 
-const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter };
+const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter };
 const { Lib } = appLoader(ADAPTERS);
 const { ThemeProvider } = Lib.ThemeContext;
 

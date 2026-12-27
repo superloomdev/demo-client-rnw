@@ -14,8 +14,9 @@ import { LibProvider } from '../app-core/contexts/lib-context.js';
 import carbon from '@superloomdev/js-client-helper-themer-template-carbon';
 import navigationAdapter from './adapters/navigation.js';
 import fontsAdapter from './adapters/fonts.js';
+import storageAdapter from './adapters/storage.js';
 
-const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter };
+const ADAPTERS = { Navigation: navigationAdapter, Fonts: fontsAdapter, Storage: storageAdapter };
 const { Lib } = appLoader(ADAPTERS);
 const { ThemeProvider } = Lib.ThemeContext;
 

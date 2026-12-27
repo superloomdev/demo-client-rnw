@@ -30,8 +30,9 @@ function Redirect (props) {
 
   // Change the page after the mount
   React.useEffect(function () {
-    // Open the target in place of this page
-    window.location.replace(props.href);
+    // Open the target in place of this page, with no page load
+    window.history.replaceState({}, '', props.href);
+    window.dispatchEvent(new PopStateEvent('popstate'));
   }, [props.href]);
 
   // Draw nothing
@@ -66,11 +67,20 @@ export default function (Lib, config) { // eslint-disable-line no-unused-vars
     window.history.replaceState({}, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
   }
 
+  // Open an app page with no page load. The host draws again on the event
+  function navigate (href) {
+
+    // Change the address and tell the page about it
+    window.history.pushState({}, '', href);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+
   // Ready-to-use navigation surface; the loader assigns it to Lib.Navigation
   return {
     Link: Link,
     Redirect: Redirect,
-    setParams: setParams
+    setParams: setParams,
+    navigate: navigate
   };
 
 };
